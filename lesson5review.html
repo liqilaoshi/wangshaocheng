@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汉语综合闯关大挑战 · 单元总复习</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Fredoka & Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            peach: {
+              50: '#fff9f5',
+              100: '#ffeedd',
+              200: '#ffd8b5',
+              400: '#ff9e58',
+              500: '#ff7b29',
+              600: '#e05907',
+            },
+            warmbg: '#FDF8EE',
+            cardbg: '#FFFDF7',
+            mizige: '#ef4444'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Fredoka"', 'sans-serif'],
+            kaiti: ['KaiTi', '楷体', 'STKaiti', '"Noto Sans SC"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FDF8EE;
+      background-image: radial-gradient(#fcd34d 0.6px, transparent 0.6px), radial-gradient(#ff7b29 0.6px, #FDF8EE 0.6px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+
+    /* Tactile Bouncy Buttons */
+    .btn-bouncy {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-bouncy:active {
+      transform: scale(0.96) translateY(2px);
+    }
+
+    /* Pinyin Ruby Formatting */
+    ruby {
+      ruby-align: center;
+    }
+    rt {
+      font-size: 0.72rem;
+      color: #ea580c;
+      font-weight: 700;
+      font-family: sans-serif;
+    }
+
+    /* Level Tab Scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Shake Animation for incorrect choices */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake-anim {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Pulse Timer */
+    @keyframes pulse-timer {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+    .timer-warning {
+      animation: pulse-timer 1s infinite;
+      color: #dc2626 !important;
+    }
+
+    /* Mi-Zi-Ge Canvas Grid styling */
+    .mizige-box {
+      background-color: #ffffff;
+      border: 3px solid #ef4444;
+      position: relative;
+      touch-action: none;
+      border-radius: 12px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    /* Line Matching SVG Canvas Overlay */
+    #match-svg-layer {
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col selection:bg-orange-200">
+
+  <!-- Sticky Top Header & Level Bar -->
+  <header class="bg-white/95 backdrop-blur-md border-b-2 border-orange-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- App Title & Total Score -->
+      <div class="flex items-center justify-between w-full sm:w-auto gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 to-peach-500 text-white flex items-center justify-center text-2xl font-black shadow-md shadow-orange-200">
+            🏆
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-black text-slate-800 tracking-wide">汉语综合闯关大挑战</h1>
+            <p class="text-xs text-orange-600 font-semibold">七大关卡 · 听读写连全方位复习</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-200 shadow-inner">
+          <span class="text-amber-500 text-sm">⭐</span>
+          <span class="text-xs text-amber-800 font-bold">总得分:</span>
+          <span id="global-total-score" class="text-base font-black text-peach-600">0</span>
+          <span class="text-xs text-slate-400">分</span>
+        </div>
+      </div>
+
+      <!-- Level Quick Jump / Progress Bar -->
+      <div class="w-full sm:w-auto overflow-x-auto no-scrollbar py-1">
+        <div id="level-nav-bar" class="flex items-center gap-1.5 min-w-max">
+          <!-- Dynamically generated Level Pills -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Challenge Container -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6">
+
+    <!-- LEVEL 1: 听音辨词 · 语音提示三选一 -->
+    <section id="level-sec-1" class="space-y-6">
+      <div class="bg-cardbg rounded-3xl p-6 border-2 border-orange-200 shadow-lg shadow-orange-100/50 space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-orange-100 pb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-peach-500 text-white font-black flex items-center justify-center text-base shadow-sm">1</span>
+            <div>
+              <h2 class="text-lg font-black text-slate-800">第一关：听音辨词（语音提示三选一）</h2>
+              <p class="text-xs text-slate-500">点击播放语音，选择正确的词语。<b>需全部答对方可过关！</b></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="l1-attempt-badge" class="bg-orange-100 text-peach-600 text-xs px-3 py-1 rounded-full font-bold">
+              第 1 次尝试
+            </span>
+          </div>
+        </div>
+
+        <!-- Level 1 Questions Wrapper -->
+        <div id="l1-questions-list" class="space-y-5">
+          <!-- Dynamic insertion -->
+        </div>
+
+        <!-- Level 1 Submit & Status -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-orange-100">
+          <div id="l1-status-msg" class="text-sm font-bold text-slate-600 flex items-center gap-2">
+            点击声音图标听听词语吧！
+          </div>
+          <button onclick="checkLevel1()" class="w-full sm:w-auto px-8 py-3 bg-peach-500 hover:bg-peach-600 text-white font-black rounded-2xl shadow-lg shadow-orange-200 btn-bouncy flex items-center justify-center gap-2">
+            <span>验证第一关答案</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LEVEL 2: 看图选词 · 二选一挑战 -->
+    <section id="level-sec-2" class="hidden space-y-6">
+      <div class="bg-cardbg rounded-3xl p-6 border-2 border-orange-200 shadow-lg shadow-orange-100/50 space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-orange-100 pb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-peach-500 text-white font-black flex items-center justify-center text-base shadow-sm">2</span>
+            <div>
+              <h2 class="text-lg font-black text-slate-800">第二关：看图选词（二选一挑战）</h2>
+              <p class="text-xs text-slate-500">观察图片，选择匹配的词语。<b>每次重试选项顺序均会自动倒置！全对通关。</b></p>
+            </div>
+          </div>
+          <span id="l2-attempt-badge" class="bg-orange-100 text-peach-600 text-xs px-3 py-1 rounded-full font-bold">
+            第 1 次尝试
+          </span>
+        </div>
+
+        <!-- Level 2 Grid Cards -->
+        <div id="l2-questions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Dynamic Insertion -->
+        </div>
+
+        <!-- Level 2 Submit & Status -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-orange-100">
+          <div id="l2-status-msg" class="text-sm font-bold text-slate-600">
+            请仔细观察图片并完成全部5道单选题
+          </div>
+          <button onclick="checkLevel2()" class="w-full sm:w-auto px-8 py-3 bg-peach-500 hover:bg-peach-600 text-white font-black rounded-2xl shadow-lg shadow-orange-200 btn-bouncy flex items-center justify-center gap-2">
+            <span>验证第二关答案</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LEVEL 3: 读句子选词填空 · 限时拼音提示 -->
+    <section id="level-sec-3" class="hidden space-y-6">
+      <div class="bg-cardbg rounded-3xl p-6 border-2 border-orange-200 shadow-lg shadow-orange-100/50 space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-orange-100 pb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-peach-500 text-white font-black flex items-center justify-center text-base shadow-sm">3</span>
+            <div>
+              <h2 class="text-lg font-black text-slate-800">第三关：读句子选词填空 (共10分)</h2>
+              <p class="text-xs text-slate-500">根据句意选择最准确的词语填空。</p>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-2">
+            <button id="l3-pinyin-btn" onclick="togglePinyin(3)" class="px-4 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 hover:bg-amber-200 btn-bouncy flex items-center gap-1.5">
+              💡 <span id="l3-pinyin-btn-text">开启拼音提示</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="l3-pinyin-lock-notice" class="hidden bg-red-50 border border-red-200 text-red-600 text-xs px-4 py-2 rounded-xl font-bold flex items-center gap-2">
+          <i class="fa-solid fa-lock"></i>
+          <span>第 3 次及以后闯关已自动锁定并关闭拼音提示，请进行独立识字挑战！</span>
+        </div>
+
+        <!-- Level 3 Questions List -->
+        <div id="l3-questions-list" class="space-y-4">
+          <!-- Dynamic -->
+        </div>
+
+        <!-- Level 3 Controls -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-orange-100">
+          <div id="l3-score-result" class="text-sm font-bold text-slate-700">
+            完成选择后点击提交批改
+          </div>
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button onclick="resetLevel3()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm btn-bouncy">
+              <i class="fa-solid fa-rotate-right mr-1"></i> 重置重做
+            </button>
+            <button onclick="submitLevel3()" class="flex-1 sm:flex-none px-7 py-2.5 bg-peach-500 hover:bg-peach-600 text-white font-black rounded-xl shadow-md shadow-orange-200 btn-bouncy">
+              提交批改 <i class="fa-solid fa-check ml-1"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LEVEL 4: 情景对话选择 · 限时拼音提示 -->
+    <section id="level-sec-4" class="hidden space-y-6">
+      <div class="bg-cardbg rounded-3xl p-6 border-2 border-orange-200 shadow-lg shadow-orange-100/50 space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-orange-100 pb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-peach-500 text-white font-black flex items-center justify-center text-base shadow-sm">4</span>
+            <div>
+              <h2 class="text-lg font-black text-slate-800">第四关：看一看想一想 · 情景对话回答 (共10分)</h2>
+              <p class="text-xs text-slate-500">阅读男女对话，为女生的回答选择最合适的一项。</p>
+            </div>
+          </div>
+          
+          <button id="l4-pinyin-btn" onclick="togglePinyin(4)" class="px-4 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 hover:bg-amber-200 btn-bouncy flex items-center gap-1.5">
+            💡 <span id="l4-pinyin-btn-text">开启拼音提示</span>
+          </button>
+        </div>
+
+        <div id="l4-pinyin-lock-notice" class="hidden bg-red-50 border border-red-200 text-red-600 text-xs px-4 py-2 rounded-xl font-bold flex items-center gap-2">
+          <i class="fa-solid fa-lock"></i>
+          <span>第 3 次及以后闯关已自动锁定拼音提示！独立作答中...</span>
+        </div>
+
+        <!-- Dialogue Questions -->
+        <div id="l4-questions-list" class="space-y-5">
+          <!-- Dynamic -->
+        </div>
+
+        <!-- Controls -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-orange-100">
+          <div id="l4-score-result" class="text-sm font-bold text-slate-700">
+            选好后点击提交批改
+          </div>
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button onclick="resetLevel4()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm btn-bouncy">
+              <i class="fa-solid fa-rotate-right mr-1"></i> 重置重做
+            </button>
+            <button onclick="submitLevel4()" class="flex-1 sm:flex-none px-7 py-2.5 bg-peach-500 hover:bg-peach-600 text-white font-black rounded-xl shadow-md shadow-orange-200 btn-bouncy">
+              提交批改 <i class="fa-solid fa-check ml-1"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LEVEL 5: 看图看拼音写汉字 · 30秒米字格手写板 -->
+    <section id="level-sec-5" class="hidden space-y-6">
+      <div class="bg-cardbg rounded-3xl p-6 border-2 border-orange-200 shadow-lg shadow-orange-100/50 space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-orange-100 pb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-peach-500 text-white font-black flex items-center justify-center text-base shadow-sm">5</span>
+            <div>
+              <h2 class="text-lg font-black text-slate-800">第五关：看图看拼音手写汉字 (30秒米字格)</h2>
+              <p class="text-xs text-slate-500">看插图与拼音，在红框米字格内练习手写，30秒倒计时揭晓标准答案！</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="l5-item-progress" class="bg-amber-100 text-amber-800 text-xs px-3 py-1 rounded-full font-bold">
+              第 1 / 6 题
+            </span>
+          </div>
+        </div>
+
+        <!-- Level 5 Card Content -->
+        <div id="l5-main-card" class="bg-white rounded-2xl p-6 border-2 border-orange-100 shadow-sm space-y-6">
+          
+          <!-- Image & Pinyin Header -->
+          <div class="flex flex-col md:flex-row items-center justify-center gap-6 text-center md:text-left border-b border-orange-50 pb-4">
+            <div class="w-48 h-36 bg-orange-50/60 rounded-2xl border border-orange-200 flex items-center justify-center p-2 overflow-hidden shadow-inner">
+              <img id="l5-img-display" src="" alt="题目插图" class="max-h-full max-w-full object-contain rounded-lg">
+            </div>
+
+            <div class="space-y-3 flex-1 text-center md:text-left">
+              <div class="inline-block px-4 py-1.5 bg-orange-100 text-peach-600 font-extrabold text-xl rounded-full tracking-wider shadow-sm" id="l5-pinyin-display">
+                wǎn
+              </div>
+              <p class="text-xs text-slate-500">根据拼音，在下方米字格内用手指或鼠标书写汉字：</p>
+              
+              <!-- Timer Box -->
+              <div class="flex items-center justify-center md:justify-start gap-3">
+                <button id="l5-start-timer-btn" onclick="startL5Timer()" class="px-4 py-2 bg-peach-500 hover:bg-peach-600 text-white font-bold rounded-xl text-xs btn-bouncy shadow-md shadow-orange-100 flex items-center gap-1.5">
+                  <i class="fa-solid fa-stopwatch"></i>
+                  <span>开始 30秒倒计时</span>
+                </button>
+                <div id="l5-timer-box" class="text-lg font-black font-mono px-3 py-1 bg-red-50 text-red-600 rounded-xl border border-red-200 flex items-center gap-1">
+                  <i class="fa-solid fa-clock text-sm"></i>
+                  <span id="l5-timer-num">30</span>s
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mi-Zi-Ge Handwriting Canvases Area -->
+          <div class="space-y-3 text-center">
+            <h4 class="text-xs font-bold text-slate-400">米字格手写区（请在格内书写）</h4>
+            <div id="mizige-canvases-container" class="flex flex-wrap items-center justify-center gap-4 py-2">
+              <!-- Canvas Elements injected dynamically -->
+            </div>
+            
+            <div class="flex items-center justify-center gap-3">
+              <button onclick="clearCurrentMizige()" class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl btn-bouncy">
+                <i class="fa-solid fa-eraser mr-1"></i> 清空手写画板
+              </button>
+              <button onclick="revealL5Answer()" class="px-5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl btn-bouncy shadow-sm">
+                提前揭晓答案 <i class="fa-solid fa-eye ml-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Reference Answer Reveal Box (Initially Hidden) -->
+          <div id="l5-answer-reveal-box" class="hidden bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-center space-y-3 animate-fade-in">
+            <div class="flex items-center justify-center gap-2 text-emerald-800 font-bold text-sm">
+              <i class="fa-solid fa-circle-check text-base"></i>
+              <span>标准楷体汉字对照：</span>
+            </div>
+            <div id="l5-reference-char" class="font-kaiti text-5xl font-black text-slate-900 tracking-widest my-2">
+              碗
+            </div>
+            <div class="flex items-center justify-center gap-3">
+              <button onclick="speakCurrentL5Word()" class="px-3 py-1 bg-white text-emerald-700 border border-emerald-300 rounded-lg text-xs font-bold hover:bg-emerald-100 btn-bouncy">
+                <i class="fa-solid fa-volume-high mr-1"></i> 听朗读
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Level 5 Pagination Navigation -->
+        <div class="pt-4 flex items-center justify-between border-t border-orange-100">
+          <button onclick="prevL5Item()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs btn-bouncy">
+            <i class="fa-solid fa-chevron-left mr-1"></i> 上一题
+          </button>
+          
+          <button onclick="resetL5All()" class="px-4 py-2 text-peach-600 hover:underline text-xs font-bold">
+            <i class="fa-solid fa-rotate-right mr-1"></i> 重置所有练习
+          </button>
+
+          <button onclick="nextL5Item()" class="px-6 py-2.5 bg-peach-500 hover:bg-peach-600 text-white font-black rounded-xl text-xs shadow-md shadow-orange-100 btn-bouncy">
+            <span id="l5-next-btn-text">下一题</span> <i class="fa-solid fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LEVEL 6: 读短文根据拼音写汉字 · 打字填空 -->
+    <section id="level-sec-6" class="hidden space-y-6">
+      <div class="bg-cardbg rounded-3xl p-6 border-2 border-orange-200 shadow-lg shadow-orange-100/50 space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-orange-100 pb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-peach-500 text-white font-black flex items-center justify-center text-base shadow-sm">6</span>
+            <div>
+              <h2 class="text-lg font-black text-slate-800">第六关：读短文，根据拼音写汉字 (共10分)</h2>
+              <p class="text-xs text-slate-500">使用键盘在输入框内打字写出正确汉字。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Short Passage Box -->
+        <div class="bg-orange-50/50 rounded-2xl p-6 border-2 border-orange-100 shadow-inner leading-loose text-lg sm:text-xl font-medium text-slate-800">
+          <p class="tracking-wide">
+            这是我的衣柜。衣柜 
+            <span class="inline-flex flex-col items-center mx-1">
+              <input id="l6-in-1" type="text" maxlength="2" class="w-14 h-10 text-center font-black text-peach-600 bg-white border-2 border-peach-400 rounded-xl focus:ring-2 focus:ring-peach-500 outline-none text-xl shadow-sm">
+              <span class="text-xs font-bold text-slate-400 mt-0.5">( lǐ )</span>
+            </span>
+            有五 
+            <span class="inline-flex flex-col items-center mx-1">
+              <input id="l6-in-2" type="text" maxlength="2" class="w-14 h-10 text-center font-black text-peach-600 bg-white border-2 border-peach-400 rounded-xl focus:ring-2 focus:ring-peach-500 outline-none text-xl shadow-sm">
+              <span class="text-xs font-bold text-slate-400 mt-0.5">( jiàn )</span>
+            </span>
+            衣 
+            <span class="inline-flex flex-col items-center mx-1">
+              <input id="l6-in-3" type="text" maxlength="2" class="w-14 h-10 text-center font-black text-peach-600 bg-white border-2 border-peach-400 rounded-xl focus:ring-2 focus:ring-peach-500 outline-none text-xl shadow-sm">
+              <span class="text-xs font-bold text-slate-400 mt-0.5">( fu )</span>
+            </span>
+            ，三条 
+            <span class="inline-flex flex-col items-center mx-1">
+              <input id="l6-in-4" type="text" maxlength="2" class="w-14 h-10 text-center font-black text-peach-600 bg-white border-2 border-peach-400 rounded-xl focus:ring-2 focus:ring-peach-500 outline-none text-xl shadow-sm">
+              <span class="text-xs font-bold text-slate-400 mt-0.5">( kù )</span>
+            </span>
+            子和两条裙子。我的裙子都是 
+            <span class="inline-flex flex-col items-center mx-1">
+              <input id="l6-in-5" type="text" maxlength="2" class="w-14 h-10 text-center font-black text-peach-600 bg-white border-2 border-peach-400 rounded-xl focus:ring-2 focus:ring-peach-500 outline-none text-xl shadow-sm">
+              <span class="text-xs font-bold text-slate-400 mt-0.5">( hóng )</span>
+            </span>
+            的。
+          </p>
+        </div>
+
+        <!-- Level 6 Controls -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-orange-100">
+          <div id="l6-score-result" class="text-sm font-bold text-slate-700">
+            请输入五个汉字后提交批改
+          </div>
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button onclick="resetLevel6()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm btn-bouncy">
+              <i class="fa-solid fa-rotate-right mr-1"></i> 重置练习
+            </button>
+            <button onclick="submitLevel6()" class="flex-1 sm:flex-none px-7 py-2.5 bg-peach-500 hover:bg-peach-600 text-white font-black rounded-xl shadow-md shadow-orange-200 btn-bouncy">
+              提交批改 <i class="fa-solid fa-check ml-1"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LEVEL 7: 看汉字连拼音 · 互动连一连 -->
+    <section id="level-sec-7" class="hidden space-y-6">
+      <div class="bg-cardbg rounded-3xl p-6 border-2 border-orange-200 shadow-lg shadow-orange-100/50 space-y-6 relative overflow-hidden">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-orange-100 pb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-peach-500 text-white font-black flex items-center justify-center text-base shadow-sm">7</span>
+            <div>
+              <h2 class="text-lg font-black text-slate-800">第七关：看汉字连拼音 (互动连一连)</h2>
+              <p class="text-xs text-slate-500">点击左侧汉字，再点击右侧对应拼音建立连线（支持触屏拖拽连线）。</p>
+            </div>
+          </div>
+          
+          <button onclick="resetLevel7()" class="px-4 py-1.5 rounded-xl bg-orange-100 text-peach-600 text-xs font-bold hover:bg-peach-500 hover:text-white transition-all btn-bouncy">
+            <i class="fa-solid fa-shuffle mr-1"></i> 重新洗牌连线
+          </button>
+        </div>
+
+        <!-- Matching Board & SVG Lines Container -->
+        <div id="l7-matching-container" class="relative bg-amber-50/40 p-4 sm:p-6 rounded-2xl border-2 border-amber-100 min-h-[500px]">
+          
+          <!-- SVG Layer for drawing connecting lines -->
+          <svg id="match-svg-layer" class="absolute inset-0 w-full h-full z-10 pointer-events-none">
+            <!-- Lines appended dynamically -->
+          </svg>
+
+          <!-- Nodes Grid Layer -->
+          <div class="grid grid-cols-2 gap-8 sm:gap-16 relative z-20">
+            <!-- Left Column: Words -->
+            <div id="l7-words-col" class="space-y-3">
+              <!-- Dynamic -->
+            </div>
+            <!-- Right Column: Pinyin -->
+            <div id="l7-pinyin-col" class="space-y-3">
+              <!-- Dynamic -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Victory Banner & Status -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-orange-100">
+          <div id="l7-status-msg" class="text-sm font-bold text-slate-700">
+            已成功连线：<span id="l7-matched-count" class="text-peach-600">0</span> / 9 对
+          </div>
+          <button id="l7-finish-btn" onclick="finishLevel7()" disabled class="px-8 py-3 bg-slate-300 text-white font-black rounded-2xl text-sm opacity-60 cursor-not-allowed btn-bouncy">
+            完成全部连线并通关！ 🏆
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- VICTORY CELEBRATION MODAL -->
+  <div id="victory-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center space-y-6 border-4 border-amber-300 transform transition-all animate-bounce-in relative">
+      <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-400 to-peach-500 text-white flex items-center justify-center text-4xl mx-auto shadow-lg shadow-orange-200">
+        👑
+      </div>
+      
+      <div class="space-y-2">
+        <h3 class="text-2xl font-black text-slate-800">恭喜你大获全胜！</h3>
+        <p class="text-xs text-slate-500">你已顺利通关全部七大中文复习关卡！</p>
+      </div>
+
+      <!-- Score Breakdown Card -->
+      <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 space-y-2 text-sm text-left">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600 font-semibold">关卡1至2：</span>
+          <span class="font-bold text-emerald-600">完美全对通关</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600 font-semibold">关卡3 (句型选择)：</span>
+          <span id="v-score-3" class="font-bold text-peach-600">10 / 10 分</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600 font-semibold">关卡4 (对话选择)：</span>
+          <span id="v-score-4" class="font-bold text-peach-600">10 / 10 分</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600 font-semibold">关卡5 (米字格手写)：</span>
+          <span class="font-bold text-emerald-600">6字书写练习完成</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600 font-semibold">关卡6 (短文填字)：</span>
+          <span id="v-score-6" class="font-bold text-peach-600">10 / 10 分</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600 font-semibold">关卡7 (汉字拼音连线)：</span>
+          <span class="font-bold text-emerald-600">9对全连成功</span>
+        </div>
+        <div class="border-t border-amber-200 pt-2 flex items-center justify-between text-base font-black">
+          <span class="text-amber-900">总计得星积分：</span>
+          <span id="v-score-total" class="text-xl text-peach-600">30 / 30 分</span>
+        </div>
+      </div>
+
+      <button onclick="restartFullChallenge()" class="w-full py-3.5 bg-peach-500 hover:bg-peach-600 text-white font-black rounded-2xl shadow-lg shadow-orange-200 btn-bouncy text-base">
+        再次挑战大闯关 <i class="fa-solid fa-rotate-right ml-1"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Audio Sound Effects -->
+  <script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'correct') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+        osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+        osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      } else if (type === 'wrong') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, audioCtx.currentTime); 
+        osc.frequency.setValueAtTime(164.81, audioCtx.currentTime + 0.15); 
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } else if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(450, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } else if (type === 'level-up') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.2);
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.5);
+      }
+    }
+
+    function speakWord(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 0.85;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+  </script>
+
+  <!-- Global Application State & Logic -->
+  <script>
+    // --- GLOBAL STATE ---
+    let currentLevel = 1;
+    let unlockedLevel = 1; // Highest unlocked level (1-7)
+    let totalScore = 0;
+
+    // LEVEL 1 DATA & STATE (Based on Image 1)
+    const L1_DATA = [
+      { id: 1, options: ['爸爸的', '妈妈的', '我的'] },
+      { id: 2, options: ['白裤子', '黑裤子', '红裤子'] },
+      { id: 3, options: ['红的', '绿的', '蓝的'] },
+      { id: 4, options: ['书', '本子', '尺子'] },
+      { id: 5, options: ['公园', '动物园', '游乐场'] }
+    ];
+    let l1AttemptCount = 1;
+    let l1UserChoices = {};
+
+    // LEVEL 2 DATA & STATE (Based on Image 2 & Provided URLs)
+    const L2_DATA = [
+      { id: 1, img: 'https://iili.io/oFkdeGj.png', correct: '电话', distractor: '电脑' },
+      { id: 2, img: 'https://iili.io/oFk3YqG.png', correct: '尺子', distractor: '橡皮' },
+      { id: 3, img: 'https://iili.io/oFk3L2R.md.png', correct: '筷子', distractor: '勺子' },
+      { id: 4, img: 'https://iili.io/oFkFLMu.png', correct: '杯子', distractor: '碗' },
+      { id: 5, img: 'https://iili.io/oFkq8Fa.png', correct: '铅笔和橡皮', distractor: '书和本子' }
+    ];
+    let l2AttemptCount = 1;
+    let l2UserChoices = {};
+
+    // LEVEL 3 DATA & STATE (Based on Image 3)
+    const L3_DATA = [
+      { id: 1, text: '______ 个碗是你的？', pinyinText: '______ <ruby>个<rt>gè</rt></ruby> <ruby>碗<rt>wǎn</rt></ruby> <ruby>是<rt>shì</rt></ruby> <ruby>你<rt>nǐ</rt></ruby> <ruby>的<rt>de</rt></ruby>？', options: ['谁', '哪', '什么'], pinyinOptions: ['<ruby>谁<rt>shéi</rt></ruby>', '<ruby>哪<rt>nǎ</rt></ruby>', '<ruby>什<rt>shén</rt></ruby><ruby>么<rt>me</rt></ruby>'], answer: '哪' },
+      { id: 2, text: '这 ______ 鞋是爸爸的。', pinyinText: '<ruby>这<rt>zhè</rt></ruby> ______ <ruby>鞋<rt>xié</rt></ruby> <ruby>是<rt>shì</rt></ruby> <ruby>爸<rt>bà</rt></ruby><ruby>爸<rt>ba</rt></ruby> <ruby>的<rt>de</rt></ruby>。', options: ['件', '条', '双'], pinyinOptions: ['<ruby>件<rt>jiàn</rt></ruby>', '<ruby>条<rt>tiáo</rt></ruby>', '<ruby>双<rt>shuāng</rt></ruby>'], answer: '双' },
+      { id: 3, text: '房间 ______ 有一部电话。', pinyinText: '<ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby> ______ <ruby>有<rt>yǒu</rt></ruby> <ruby>一<rt>yī</rt></ruby><ruby>部<rt>bù</rt></ruby> <ruby>电<rt>diàn</rt></ruby><ruby>话<rt>huà</rt></ruby>。', options: ['里', '上', '下'], pinyinOptions: ['<ruby>里<rt>lǐ</rt></ruby>', '<ruby>上<rt>shàng</rt></ruby>', '<ruby>下<rt>xià</rt></ruby>'], answer: '里' },
+      { id: 4, text: '学校对 ______ 是银行。', pinyinText: '<ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby> <ruby>对<rt>duì</rt></ruby> ______ <ruby>是<rt>shì</rt></ruby> <ruby>银<rt>yín</rt></ruby><ruby>行<rt>háng</rt></ruby>。', options: ['边', '面', '里'], pinyinOptions: ['<ruby>边<rt>biān</rt></ruby>', '<ruby>面<rt>miàn</rt></ruby>', '<ruby>里<rt>lǐ</rt></ruby>'], answer: '面' },
+      { id: 5, text: '地图 ______ 教室的后面。', pinyinText: '<ruby>地<rt>dì</rt></ruby><ruby>图<rt>tú</rt></ruby> ______ <ruby>教<rt>jiào</rt></ruby><ruby>室<rt>shì</rt></ruby> <ruby>的<rt>de</rt></ruby> <ruby>后<rt>hòu</rt></ruby><ruby>面<rt>miàn</rt></ruby>。', options: ['在', '是', '有'], pinyinOptions: ['<ruby>在<rt>zài</rt></ruby>', '<ruby>是<rt>shì</rt></ruby>', '<ruby>有<rt>yǒu</rt></ruby>'], answer: '在' }
+    ];
+    let l3AttemptCount = 1;
+    let l3ShowPinyin = false;
+    let l3UserAnswers = {};
+    let l3Score = 0;
+
+    // LEVEL 4 DATA & STATE (Based on Image 4)
+    const L4_DATA = [
+      { id: 1, q: '男：哪双筷子是你的？\n女：__________。', pinyinQ: '<ruby>男<rt>nán</rt></ruby>：<ruby>哪<rt>nǎ</rt></ruby><ruby>双<rt>shuāng</rt></ruby><ruby>筷<rt>kuài</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>你<rt>nǐ</rt></ruby><ruby>的<rt>de</rt></ruby>？\n<ruby>女<rt>nǚ</rt></ruby>：__________。', options: ['那双红筷子是我的', '我的筷子是很长', '那双筷子是爸爸的'], pinyinOptions: ['<ruby>那<rt>nà</rt></ruby><ruby>双<rt>shuāng</rt></ruby><ruby>红<rt>hóng</rt></ruby><ruby>筷<rt>kuài</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>的<rt>de</rt></ruby>', '<ruby>我<rt>wǒ</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>筷<rt>kuài</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>长<rt>cháng</rt></ruby>', '<ruby>那<rt>nà</rt></ruby><ruby>双<rt>shuāng</rt></ruby><ruby>筷<rt>kuài</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>爸<rt>bà</rt></ruby><ruby>爸<rt>ba</rt></ruby><ruby>的<rt>de</rt></ruby>'], answer: '那双红筷子是我的' },
+      { id: 2, q: '男：这个杯子是谁的？\n女：__________。', pinyinQ: '<ruby>男<rt>nán</rt></ruby>：<ruby>这<rt>zhè</rt></ruby><ruby>个<rt>ge</rt></ruby><ruby>杯<rt>bēi</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>谁<rt>shéi</rt></ruby><ruby>的<rt>de</rt></ruby>？\n<ruby>女<rt>nǚ</rt></ruby>：__________。', options: ['这个杯子是红的', '这个杯子是我的', '杯子很漂亮'], pinyinOptions: ['<ruby>这<rt>zhè</rt></ruby><ruby>个<rt>ge</rt></ruby><ruby>杯<rt>bēi</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>红<rt>hóng</rt></ruby><ruby>的<rt>de</rt></ruby>', '<ruby>这<rt>zhè</rt></ruby><ruby>个<rt>ge</rt></ruby><ruby>杯<rt>bēi</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>的<rt>de</rt></ruby>', '<ruby>杯<rt>bēi</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>漂<rt>piào</rt></ruby><ruby>亮<rt>liang</rt></ruby>'], answer: '这个杯子是我的' },
+      { id: 3, q: '男：小强的裤子是什么颜色的？\n女：__________。', pinyinQ: '<ruby>男<rt>nán</rt></ruby>：<ruby>小<rt>xiǎo</rt></ruby><ruby>强<rt>qiáng</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>裤<rt>kù</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>什<rt>shén</rt></ruby><ruby>么<rt>me</rt></ruby><ruby>颜<rt>yán</rt></ruby><ruby>色<rt>sè</rt></ruby><ruby>的<rt>de</rt></ruby>？\n<ruby>女<rt>nǚ</rt></ruby>：__________。', options: ['这条裤子很长', '这条裤子是小强的', '他的裤子是黑色的'], pinyinOptions: ['<ruby>这<rt>zhè</rt></ruby><ruby>条<rt>tiáo</rt></ruby><ruby>裤<rt>kù</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>长<rt>cháng</rt></ruby>', '<ruby>这<rt>zhè</rt></ruby><ruby>条<rt>tiáo</rt></ruby><ruby>裤<rt>kù</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>强<rt>qiáng</rt></ruby><ruby>的<rt>de</rt></ruby>', '<ruby>他<rt>tā</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>裤<rt>kù</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>黑<rt>hēi</rt></ruby><ruby>色<rt>sè</rt></ruby><ruby>的<rt>de</rt></ruby>'], answer: '他的裤子是黑色的' },
+      { id: 4, q: '男：你的书包里有什么？\n女：__________。', pinyinQ: '<ruby>男<rt>nán</rt></ruby>：<ruby>你<rt>nǐ</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>书<rt>shū</rt></ruby><ruby>包<rt>bāo</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>什<rt>shén</rt></ruby><ruby>么<rt>me</rt></ruby>？\n<ruby>女<rt>nǚ</rt></ruby>：__________。', options: ['有一块橡皮', '有一块黑板', '有一座山'], pinyinOptions: ['<ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>块<rt>kuài</rt></ruby><ruby>橡<rt>xiàng</rt></ruby><ruby>皮<rt>pí</rt></ruby>', '<ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>块<rt>kuài</rt></ruby><ruby>黑<rt>hēi</rt></ruby><ruby>板<rt>bǎn</rt></ruby>', '<ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>座<rt>zuò</rt></ruby><ruby>山<rt>shān</rt></ruby>'], answer: '有一块橡皮' },
+      { id: 5, q: '男：学校前面是什么地方？\n女：__________。', pinyinQ: '<ruby>男<rt>nán</rt></ruby>：<ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>前<rt>qián</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>什<rt>shén</rt></ruby><ruby>么<rt>me</rt></ruby><ruby>地<rt>dì</rt></ruby><ruby>方<rt>fāng</rt></ruby>？\n<ruby>女<rt>nǚ</rt></ruby>：__________。', options: ['学校后面是马路', '学校左边是马路', '学校前面是马路'], pinyinOptions: ['<ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>马<rt>mǎ</rt></ruby><ruby>路<rt>lù</rt></ruby>', '<ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>左<rt>zuǒ</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>马<rt>mǎ</rt></ruby><ruby>路<rt>lù</rt></ruby>', '<ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>前<rt>qián</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>马<rt>mǎ</rt></ruby><ruby>路<rt>lù</rt></ruby>'], answer: '学校前面是马路' }
+    ];
+    let l4AttemptCount = 1;
+    let l4ShowPinyin = false;
+    let l4UserAnswers = {};
+    let l4Score = 0;
+
+    // LEVEL 5 DATA & STATE (Based on Image 5 & Provided URLs)
+    const L5_DATA = [
+      { id: 1, img: 'https://iili.io/oFkxjBS.md.png', pinyin: 'wǎn', word: '碗', charCount: 1 },
+      { id: 2, img: 'https://iili.io/oFkzMcF.md.png', pinyin: 'mǎ lù', word: '马路', charCount: 2 },
+      { id: 3, img: 'https://iili.io/oFkIMs2.md.png', pinyin: 'diàn huà', word: '电话', charCount: 2 },
+      { id: 4, img: 'https://iili.io/oFkTBB2.md.png', pinyin: 'dì tú', word: '地图', charCount: 2 },
+      { id: 5, img: 'https://iili.io/oFkTQa9.png', pinyin: 'gān jìng', word: '干净', charCount: 2 },
+      { id: 6, img: 'https://iili.io/oFkuyRn.png', pinyin: 'yǐn liào', word: '饮料', charCount: 2 }
+    ];
+    let l5Index = 0;
+    let l5TimerInterval = null;
+    let l5TimeLeft = 30;
+    let mizigeCanvases = [];
+    let mizigeContexts = [];
+    let isDrawing = false;
+
+    // LEVEL 6 DATA & STATE (Based on Image 6)
+    const L6_ANSWERS = {
+      1: '里',
+      2: '件',
+      3: '服',
+      4: '裤',
+      5: '红'
+    };
+    let l6Score = 0;
+
+    // LEVEL 7 DATA & STATE (Based on Image 7)
+    const L7_PAIRS = [
+      { word: '银行', pinyin: 'yín háng' },
+      { word: '年级', pinyin: 'nián jí' },
+      { word: '皮鞋', pinyin: 'pí xié' },
+      { word: '筷子', pinyin: 'kuài zi' },
+      { word: '超市', pinyin: 'chāo shì' },
+      { word: '中国', pinyin: 'zhōng guó' },
+      { word: '黑板', pinyin: 'hēi bǎn' },
+      { word: '邮局', pinyin: 'yóu jú' },
+      { word: '颜色', pinyin: 'yán sè' }
+    ];
+    let l7SelectedWord = null;
+    let l7SelectedPinyin = null;
+    let l7Connections = []; // Array of {word, pinyin}
+
+    // ON PAGE LOAD INITIALIZATION
+    window.onload = function() {
+      renderLevelPills();
+      loadLevel1();
+      loadLevel2();
+      loadLevel3();
+      loadLevel4();
+      loadLevel5();
+      loadLevel7();
+
+      window.addEventListener('resize', () => {
+        redrawL7Lines();
+      });
+    };
+
+    // --- LEVEL NAVIGATION PILLS ---
+    function renderLevelPills() {
+      const container = document.getElementById('level-nav-bar');
+      container.innerHTML = '';
+
+      for (let i = 1; i <= 7; i++) {
+        const isCurrent = (i === currentLevel);
+        const isUnlocked = (i <= unlockedLevel);
+
+        let icon = isUnlocked ? (i < unlockedLevel ? '⭐' : '🎯') : '🔒';
+        let pillClass = "px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shadow-sm btn-bouncy ";
+
+        if (isCurrent) {
+          pillClass += "bg-peach-500 text-white ring-2 ring-peach-300 shadow-md";
+        } else if (isUnlocked) {
+          pillClass += "bg-white text-slate-700 hover:bg-orange-100 border border-orange-200";
+        } else {
+          pillClass += "bg-slate-100 text-slate-400 cursor-not-allowed opacity-70 border border-slate-200";
+        }
+
+        const pill = document.createElement('button');
+        pill.className = pillClass;
+        pill.innerHTML = `<span>第${i}关</span> <span>${icon}</span>`;
+        pill.onclick = () => {
+          if (isUnlocked) {
+            switchLevel(i);
+          } else {
+            playSound('wrong');
+            alert(`第 ${i} 关尚未解锁！请先按顺序完成前面的关卡。`);
+          }
+        };
+        container.appendChild(pill);
+      }
+    }
+
+    function switchLevel(lvlNum) {
+      playSound('click');
+      currentLevel = lvlNum;
+      
+      // Hide all sections
+      for (let i = 1; i <= 7; i++) {
+        const sec = document.getElementById(`level-sec-${i}`);
+        if (sec) sec.classList.add('hidden');
+      }
+
+      // Show selected section
+      const activeSec = document.getElementById(`level-sec-${lvlNum}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      renderLevelPills();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (lvlNum === 5) {
+        setTimeout(initMizigeCanvases, 100);
+      } else if (lvlNum === 7) {
+        setTimeout(redrawL7Lines, 150);
+      }
+    }
+
+    // --- LEVEL 1 LOGIC ---
+    function loadLevel1() {
+      document.getElementById('l1-attempt-badge').textContent = `第 ${l1AttemptCount} 次尝试`;
+      document.getElementById('l1-status-msg').className = 'text-sm font-bold text-slate-600 flex items-center gap-2';
+      document.getElementById('l1-status-msg').innerHTML = '点击发音图标听语音，勾选正确词语';
+
+      const container = document.getElementById('l1-questions-list');
+      container.innerHTML = '';
+
+      l1UserChoices = {};
+
+      L1_DATA.forEach((item, idx) => {
+        // Non-repeating target rotation on retry: target option index shifts with l1AttemptCount
+        const targetOptionIndex = (l1AttemptCount - 1 + idx) % 3;
+        const targetText = item.options[targetOptionIndex];
+
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl p-4 border border-orange-100 shadow-sm space-y-3";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-peach-600 bg-orange-100 px-2.5 py-1 rounded-lg">第 ${idx + 1} 题</span>
+              <button onclick="speakWord('${targetText}')" class="px-3 py-1 bg-amber-400 hover:bg-amber-500 text-white rounded-xl text-xs font-bold btn-bouncy shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-volume-high"></i>
+                <span>播放语音</span>
+              </button>
+            </div>
+            <span id="l1-q-result-${item.id}" class="text-xs font-bold"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            ${item.options.map((opt, oIdx) => `
+              <button id="l1-btn-${item.id}-${oIdx}" onclick="selectL1Choice(${item.id}, '${opt}', ${oIdx})" class="p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 font-extrabold text-slate-700 text-base transition-all text-center btn-bouncy shadow-sm">
+                ${['A', 'B', 'C'][oIdx]}. ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectL1Choice(qId, choiceText, optIndex) {
+      playSound('click');
+      l1UserChoices[qId] = choiceText;
+
+      for (let i = 0; i < 3; i++) {
+        const btn = document.getElementById(`l1-btn-${qId}-${i}`);
+        if (btn) {
+          if (i === optIndex) {
+            btn.className = "p-3 rounded-xl border-2 border-peach-500 bg-orange-50 font-extrabold text-peach-600 text-base transition-all text-center btn-bouncy shadow-sm ring-2 ring-orange-200";
+          } else {
+            btn.className = "p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 font-extrabold text-slate-700 text-base transition-all text-center btn-bouncy shadow-sm";
+          }
+        }
+      }
+    }
+
+    function checkLevel1() {
+      let correctCount = 0;
+
+      L1_DATA.forEach((item, idx) => {
+        const targetOptionIndex = (l1AttemptCount - 1 + idx) % 3;
+        const targetText = item.options[targetOptionIndex];
+        const userSelected = l1UserChoices[item.id];
+        const resSpan = document.getElementById(`l1-q-result-${item.id}`);
+
+        if (userSelected === targetText) {
+          correctCount++;
+          if (resSpan) {
+            resSpan.className = "text-xs font-bold text-emerald-600";
+            resSpan.innerHTML = `<i class="fa-solid fa-circle-check"></i> 正确`;
+          }
+        } else {
+          if (resSpan) {
+            resSpan.className = "text-xs font-bold text-red-500";
+            resSpan.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> 错误`;
+          }
+        }
+      });
+
+      const status = document.getElementById('l1-status-msg');
+
+      if (correctCount === 5) {
+        playSound('level-up');
+        status.className = 'text-sm font-bold text-emerald-600';
+        status.innerHTML = `<i class="fa-solid fa-trophy mr-1"></i> 太棒了！全部 5 题一次性答对！成功破解第一关！`;
+        
+        if (unlockedLevel < 2) unlockedLevel = 2;
+        renderLevelPills();
+
+        setTimeout(() => {
+          switchLevel(2);
+        }, 1200);
+      } else {
+        playSound('wrong');
+        l1AttemptCount++;
+        status.className = 'text-sm font-bold text-red-500 shake-anim';
+        status.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> 答对 ${correctCount}/5 题。第一关要求<b>零错误通关</b>！已自动为您旋转语音题目，请重新作答！`;
+
+        setTimeout(() => {
+          loadLevel1();
+        }, 1800);
+      }
+    }
+
+    // --- LEVEL 2 LOGIC ---
+    function loadLevel2() {
+      document.getElementById('l2-attempt-badge').textContent = `第 ${l2AttemptCount} 次尝试`;
+      const container = document.getElementById('l2-questions-grid');
+      container.innerHTML = '';
+      l2UserChoices = {};
+
+      L2_DATA.forEach((item, idx) => {
+        // Guaranteed Option-Order Inversion on Retry:
+        // If attempt is odd (1, 3, 5...), choice order is [correct, distractor]
+        // If attempt is even (2, 4, 6...), choice order is inverted to [distractor, correct]
+        const isInverted = (l2AttemptCount % 2 === 0);
+        const options = isInverted ? [item.distractor, item.correct] : [item.correct, item.distractor];
+
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl p-4 border border-orange-100 shadow-sm flex flex-col items-center text-center space-y-3";
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs font-bold text-peach-600 bg-orange-100 px-2.5 py-0.5 rounded-md">第 ${idx + 1} 题</span>
+            <span id="l2-q-result-${item.id}" class="text-xs font-bold"></span>
+          </div>
+
+          <div class="w-full h-36 bg-orange-50/40 rounded-xl border border-orange-200 flex items-center justify-center p-2 overflow-hidden shadow-inner">
+            <img src="${item.img}" alt="题目卡片" class="max-h-full max-w-full object-contain">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 w-full">
+            ${options.map((opt, oIdx) => `
+              <button id="l2-btn-${item.id}-${oIdx}" onclick="selectL2Choice(${item.id}, '${opt}', ${oIdx})" class="p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 font-extrabold text-slate-800 text-base transition-all text-center btn-bouncy shadow-sm">
+                ${['A', 'B'][oIdx]}. ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectL2Choice(qId, choiceText, optIndex) {
+      playSound('click');
+      l2UserChoices[qId] = choiceText;
+
+      for (let i = 0; i < 2; i++) {
+        const btn = document.getElementById(`l2-btn-${qId}-${i}`);
+        if (btn) {
+          if (i === optIndex) {
+            btn.className = "p-3 rounded-xl border-2 border-peach-500 bg-orange-50 font-extrabold text-peach-600 text-base transition-all text-center btn-bouncy shadow-sm ring-2 ring-orange-200";
+          } else {
+            btn.className = "p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 font-extrabold text-slate-800 text-base transition-all text-center btn-bouncy shadow-sm";
+          }
+        }
+      }
+    }
+
+    function checkLevel2() {
+      let correctCount = 0;
+
+      L2_DATA.forEach(item => {
+        const userSelected = l2UserChoices[item.id];
+        const resSpan = document.getElementById(`l2-q-result-${item.id}`);
+
+        if (userSelected === item.correct) {
+          correctCount++;
+          if (resSpan) {
+            resSpan.className = "text-xs font-bold text-emerald-600";
+            resSpan.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+          }
+        } else {
+          if (resSpan) {
+            resSpan.className = "text-xs font-bold text-red-500";
+            resSpan.innerHTML = `<i class="fa-solid fa-circle-xmark"></i>`;
+          }
+        }
+      });
+
+      const status = document.getElementById('l2-status-msg');
+
+      if (correctCount === 5) {
+        playSound('level-up');
+        status.className = 'text-sm font-bold text-emerald-600';
+        status.innerHTML = `<i class="fa-solid fa-trophy mr-1"></i> 太棒了！二选一看图识字全对！顺利解锁第三关！`;
+        
+        if (unlockedLevel < 3) unlockedLevel = 3;
+        renderLevelPills();
+
+        setTimeout(() => {
+          switchLevel(3);
+        }, 1200);
+      } else {
+        playSound('wrong');
+        l2AttemptCount++;
+        status.className = 'text-sm font-bold text-red-500 shake-anim';
+        status.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> 答对 ${correctCount}/5 题。第二关需<b>零错误通关</b>！选项顺序已为您随机倒置，请重新作答！`;
+
+        setTimeout(() => {
+          loadLevel2();
+        }, 1800);
+      }
+    }
+
+    // --- LEVEL 3 LOGIC ---
+    function loadLevel3() {
+      const container = document.getElementById('l3-questions-list');
+      container.innerHTML = '';
+      l3UserAnswers = {};
+
+      const lockNotice = document.getElementById('l3-pinyin-lock-notice');
+      const pinyinBtn = document.getElementById('l3-pinyin-btn');
+
+      if (l3AttemptCount >= 3) {
+        l3ShowPinyin = false;
+        lockNotice.classList.remove('hidden');
+        pinyinBtn.disabled = true;
+        pinyinBtn.className = "px-4 py-1.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold border border-slate-200 opacity-60 cursor-not-allowed flex items-center gap-1.5";
+        document.getElementById('l3-pinyin-btn-text').textContent = "拼音已锁定关闭";
+      } else {
+        lockNotice.classList.add('hidden');
+        pinyinBtn.disabled = false;
+        pinyinBtn.className = "px-4 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 hover:bg-amber-200 btn-bouncy flex items-center gap-1.5";
+        document.getElementById('l3-pinyin-btn-text').textContent = l3ShowPinyin ? "关闭拼音提示" : "开启拼音提示";
+      }
+
+      L3_DATA.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl p-4 border border-orange-100 shadow-sm space-y-3";
+        
+        const questionText = l3ShowPinyin ? item.pinyinText : item.text;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-peach-600 bg-orange-100 px-2.5 py-0.5 rounded-md">第 ${idx + 1} 题 (2分)</span>
+            <span id="l3-q-result-${item.id}" class="text-xs font-bold"></span>
+          </div>
+
+          <div class="text-base sm:text-lg font-extrabold text-slate-800 leading-relaxed tracking-wide my-1">
+            ${questionText}
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            ${item.options.map((opt, oIdx) => {
+              const optDisplay = l3ShowPinyin ? item.pinyinOptions[oIdx] : opt;
+              return `
+                <button id="l3-btn-${item.id}-${oIdx}" onclick="selectL3Choice(${item.id}, '${opt}', ${oIdx})" class="p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 font-extrabold text-slate-800 text-sm sm:text-base transition-all text-center btn-bouncy shadow-sm">
+                  ${['A', 'B', 'C'][oIdx]}. ${optDisplay}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function togglePinyin(lvl) {
+      playSound('click');
+      if (lvl === 3) {
+        if (l3AttemptCount >= 3) return;
+        l3ShowPinyin = !l3ShowPinyin;
+        loadLevel3();
+      } else if (lvl === 4) {
+        if (l4AttemptCount >= 3) return;
+        l4ShowPinyin = !l4ShowPinyin;
+        loadLevel4();
+      }
+    }
+
+    function selectL3Choice(qId, choiceText, optIndex) {
+      playSound('click');
+      l3UserAnswers[qId] = choiceText;
+
+      for (let i = 0; i < 3; i++) {
+        const btn = document.getElementById(`l3-btn-${qId}-${i}`);
+        if (btn) {
+          if (i === optIndex) {
+            btn.className = "p-2.5 rounded-xl border-2 border-peach-500 bg-orange-50 font-extrabold text-peach-600 text-sm sm:text-base transition-all text-center btn-bouncy shadow-sm ring-2 ring-orange-200";
+          } else {
+            btn.className = "p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 font-extrabold text-slate-800 text-sm sm:text-base transition-all text-center btn-bouncy shadow-sm";
+          }
+        }
+      }
+    }
+
+    function submitLevel3() {
+      let score = 0;
+
+      L3_DATA.forEach(item => {
+        const userAns = l3UserAnswers[item.id];
+        const resSpan = document.getElementById(`l3-q-result-${item.id}`);
+
+        if (userAns === item.answer) {
+          score += 2;
+          if (resSpan) {
+            resSpan.className = "text-xs font-bold text-emerald-600";
+            resSpan.innerHTML = `<i class="fa-solid fa-circle-check"></i> 正确 (+2分)`;
+          }
+        } else {
+          if (resSpan) {
+            resSpan.className = "text-xs font-bold text-red-500";
+            resSpan.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> 错误（答案：${item.answer}）`;
+          }
+        }
+      });
+
+      l3Score = score;
+      updateTotalScore();
+
+      const resultBox = document.getElementById('l3-score-result');
+      resultBox.className = "text-sm font-bold text-peach-600";
+      resultBox.innerHTML = `<i class="fa-solid fa-star mr-1"></i> 第三关得分：<b>${l3Score} / 10 分</b>`;
+
+      if (l3Score >= 6) {
+        playSound('level-up');
+        if (unlockedLevel < 4) unlockedLevel = 4;
+        renderLevelPills();
+      } else {
+        playSound('wrong');
+      }
+    }
+
+    function resetLevel3() {
+      playSound('click');
+      l3AttemptCount++;
+      loadLevel3();
+      document.getElementById('l3-score-result').className = "text-sm font-bold text-slate-700";
+      document.getElementById('l3-score-result').textContent = "已重置题目，请重新作答";
+    }
+
+    // --- LEVEL 4 LOGIC ---
+    function loadLevel4() {
+      const container = document.getElementById('l4-questions-list');
+      container.innerHTML = '';
+      l4UserAnswers = {};
+
+      const lockNotice = document.getElementById('l4-pinyin-lock-notice');
+      const pinyinBtn = document.getElementById('l4-pinyin-btn');
+
+      if (l4AttemptCount >= 3) {
+        l4ShowPinyin = false;
+        lockNotice.classList.remove('hidden');
+        pinyinBtn.disabled = true;
+        pinyinBtn.className = "px-4 py-1.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold border border-slate-200 opacity-60 cursor-not-allowed flex items-center gap-1.5";
+        document.getElementById('l4-pinyin-btn-text').textContent = "拼音已锁定关闭";
+      } else {
+        lockNotice.classList.add('hidden');
+        pinyinBtn.disabled = false;
+        pinyinBtn.className = "px-4 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 hover:bg-amber-200 btn-bouncy flex items-center gap-1.5";
+        document.getElementById('l4-pinyin-btn-text').textContent = l4ShowPinyin ? "关闭拼音提示" : "开启拼音提示";
+      }
+
+      L4_DATA.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl p-4 border border-orange-100 shadow-sm space-y-3";
+        
+        const dialogueText = l4ShowPinyin ? item.pinyinQ : item.q;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-peach-600 bg-orange-100 px-2.5 py-0.5 rounded-md">第 ${idx + 1} 题 (2分)</span>
+            <span id="l4-q-result-${item.id}" class="text-xs font-bold"></span>
+          </div>
+
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-sm sm:text-base font-extrabold text-slate-800 whitespace-pre-line leading-relaxed my-1">
+            ${dialogueText}
+          </div>
+
+          <div class="space-y-2 pt-1">
+            ${item.options.map((opt, oIdx) => {
+              const optDisplay = l4ShowPinyin ? item.pinyinOptions[oIdx] : opt;
+              return `
+                <button id="l4-btn-${item.id}-${oIdx}" onclick="selectL4Choice(${item.id}, '${opt}', ${oIdx})" class="w-full p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 font-extrabold text-slate-800 text-sm sm:text-base transition-all text-left btn-bouncy shadow-sm flex items-center justify-between">
+                  <span>${['A', 'B', 'C'][oIdx]}. ${optDisplay}</span>
+                  <i class="fa-regular fa-circle text-slate-300"></i>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectL4Choice(qId, choiceText, optIndex) {
+      playSound('click');
+      l4UserAnswers[qId] = choiceText;
+
+      for (let i = 0; i < 3; i++) {
+        const btn = document.getElementById(`l4-btn-${qId}-${i}`);
+        if (btn) {
+          const icon = btn.querySelector('i');
+          if (i === optIndex) {
+            btn.className = "w-full p-3 rounded-xl border-2 border-peach-500 bg-orange-50 font-extrabold text-peach-600 text-sm sm:text-base transition-all text-left btn-bouncy shadow-sm ring-2 ring-orange-200 flex items-center justify-between";
+            if (icon) icon.className = "fa-solid fa-circle-dot text-peach-500";
+          } else {
+            btn.className = "w-full p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 font-extrabold text-slate-800 text-sm sm:text-base transition-all text-left btn-bouncy shadow-sm flex items-center justify-between";
+            if (icon) icon.className = "fa-regular fa-circle text-slate-300";
+          }
+        }
+      }
+    }
+
+    function submitLevel4() {
+      let score = 0;
+
+      L4_DATA.forEach(item => {
+        const userAns = l4UserAnswers[item.id];
+        const resSpan = document.getElementById(`l4-q-result-${item.id}`);
+
+        if (userAns === item.answer) {
+          score += 2;
+          if (resSpan) {
+            resSpan.className = "text-xs font-bold text-emerald-600";
+            resSpan.innerHTML = `<i class="fa-solid fa-circle-check"></i> 正确 (+2分)`;
+          }
+        } else {
+          if (resSpan) {
+            resSpan.className = "text-xs font-bold text-red-500";
+            resSpan.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> 错误`;
+          }
+        }
+      });
+
+      l4Score = score;
+      updateTotalScore();
+
+      const resultBox = document.getElementById('l4-score-result');
+      resultBox.className = "text-sm font-bold text-peach-600";
+      resultBox.innerHTML = `<i class="fa-solid fa-star mr-1"></i> 第四关得分：<b>${l4Score} / 10 分</b>`;
+
+      if (l4Score >= 6) {
+        playSound('level-up');
+        if (unlockedLevel < 5) unlockedLevel = 5;
+        renderLevelPills();
+      } else {
+        playSound('wrong');
+      }
+    }
+
+    function resetLevel4() {
+      playSound('click');
+      l4AttemptCount++;
+      loadLevel4();
+      document.getElementById('l4-score-result').className = "text-sm font-bold text-slate-700";
+      document.getElementById('l4-score-result').textContent = "已重置情景对话题目";
+    }
+
+    // --- LEVEL 5 LOGIC (MI-ZI-GE HANDWRITING) ---
+    function loadLevel5() {
+      const item = L5_DATA[l5Index];
+      document.getElementById('l5-item-progress').textContent = `第 ${l5Index + 1} / ${L5_DATA.length} 题`;
+      document.getElementById('l5-img-display').src = item.img;
+      document.getElementById('l5-pinyin-display').textContent = item.pinyin;
+      document.getElementById('l5-reference-char').textContent = item.word;
+      document.getElementById('l5-answer-reveal-box').classList.add('hidden');
+      
+      const nextBtnText = document.getElementById('l5-next-btn-text');
+      nextBtnText.textContent = (l5Index === L5_DATA.length - 1) ? "解锁第六关" : "下一题";
+
+      clearInterval(l5TimerInterval);
+      l5TimeLeft = 30;
+      document.getElementById('l5-timer-num').textContent = "30";
+      document.getElementById('l5-timer-box').classList.remove('timer-warning');
+
+      initMizigeCanvases();
+    }
+
+    function initMizigeCanvases() {
+      const item = L5_DATA[l5Index];
+      const container = document.getElementById('mizige-canvases-container');
+      container.innerHTML = '';
+      mizigeCanvases = [];
+      mizigeContexts = [];
+
+      const boxSize = 130;
+
+      for (let i = 0; i < item.charCount; i++) {
+        const wrapper = document.createElement('div');
+        wrapper.className = "mizige-box cursor-crosshair inline-block";
+        wrapper.style.width = `${boxSize}px`;
+        wrapper.style.height = `${boxSize}px`;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = boxSize;
+        canvas.height = boxSize;
+        canvas.className = "w-full h-full rounded-lg";
+        wrapper.appendChild(canvas);
+        container.appendChild(wrapper);
+
+        const ctx = canvas.getContext('2d');
+        mizigeCanvases.push(canvas);
+        mizigeContexts.push(ctx);
+
+        drawMizigeGrid(ctx, boxSize);
+        setupCanvasEvents(canvas, ctx);
+      }
+    }
+
+    function drawMizigeGrid(ctx, size) {
+      ctx.clearRect(0, 0, size, size);
+
+      // Red/Orange Mi-Zi-Ge Grid Lines
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+
+      // Horizontal & Vertical Center Lines
+      ctx.beginPath();
+      ctx.moveTo(0, size / 2);
+      ctx.lineTo(size, size / 2);
+      ctx.moveTo(size / 2, 0);
+      ctx.lineTo(size / 2, size);
+
+      // Diagonal Lines (X)
+      ctx.moveTo(0, 0);
+      ctx.lineTo(size, size);
+      ctx.moveTo(size, 0);
+      ctx.lineTo(0, size);
+      ctx.stroke();
+
+      ctx.setLineDash([]); // Reset dash for drawing strokes
+    }
+
+    function setupCanvasEvents(canvas, ctx) {
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startDraw(e) {
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      }
+
+      function moveDraw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function stopDraw(e) {
+        if (isDrawing) {
+          isDrawing = false;
+        }
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', stopDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', stopDraw);
+    }
+
+    function clearCurrentMizige() {
+      playSound('click');
+      const boxSize = 130;
+      mizigeContexts.forEach(ctx => {
+        drawMizigeGrid(ctx, boxSize);
+      });
+    }
+
+    function startL5Timer() {
+      playSound('click');
+      clearInterval(l5TimerInterval);
+      l5TimeLeft = 30;
+      const display = document.getElementById('l5-timer-num');
+      const timerBox = document.getElementById('l5-timer-box');
+      display.textContent = "30";
+
+      l5TimerInterval = setInterval(() => {
+        l5TimeLeft--;
+        display.textContent = l5TimeLeft;
+
+        if (l5TimeLeft <= 5) {
+          timerBox.classList.add('timer-warning');
+        }
+
+        if (l5TimeLeft <= 0) {
+          clearInterval(l5TimerInterval);
+          revealL5Answer();
+        }
+      }, 1000);
+    }
+
+    function revealL5Answer() {
+      clearInterval(l5TimerInterval);
+      playSound('correct');
+      document.getElementById('l5-answer-reveal-box').classList.remove('hidden');
+    }
+
+    function speakCurrentL5Word() {
+      speakWord(L5_DATA[l5Index].word);
+    }
+
+    function nextL5Item() {
+      playSound('click');
+      if (l5Index < L5_DATA.length - 1) {
+        l5Index++;
+        loadLevel5();
+      } else {
+        playSound('level-up');
+        if (unlockedLevel < 6) unlockedLevel = 6;
+        renderLevelPills();
+        switchLevel(6);
+      }
+    }
+
+    function prevL5Item() {
+      playSound('click');
+      if (l5Index > 0) {
+        l5Index--;
+        loadLevel5();
+      }
+    }
+
+    function resetL5All() {
+      playSound('click');
+      l5Index = 0;
+      loadLevel5();
+    }
+
+    // --- LEVEL 6 LOGIC ---
+    function submitLevel6() {
+      let score = 0;
+
+      for (let i = 1; i <= 5; i++) {
+        const input = document.getElementById(`l6-in-${i}`);
+        const userVal = input ? input.value.trim() : '';
+
+        if (userVal === L6_ANSWERS[i]) {
+          score += 2;
+          input.className = "w-14 h-10 text-center font-black text-emerald-600 bg-emerald-50 border-2 border-emerald-500 rounded-xl outline-none text-xl shadow-sm";
+        } else {
+          input.className = "w-14 h-10 text-center font-black text-red-500 bg-red-50 border-2 border-red-400 rounded-xl outline-none text-xl shadow-sm";
+        }
+      }
+
+      l6Score = score;
+      updateTotalScore();
+
+      const resultBox = document.getElementById('l6-score-result');
+      resultBox.className = "text-sm font-bold text-peach-600";
+      resultBox.innerHTML = `<i class="fa-solid fa-star mr-1"></i> 第六关得分：<b>${l6Score} / 10 分</b>`;
+
+      if (l6Score >= 6) {
+        playSound('level-up');
+        if (unlockedLevel < 7) unlockedLevel = 7;
+        renderLevelPills();
+      } else {
+        playSound('wrong');
+      }
+    }
+
+    function resetLevel6() {
+      playSound('click');
+      for (let i = 1; i <= 5; i++) {
+        const input = document.getElementById(`l6-in-${i}`);
+        if (input) {
+          input.value = '';
+          input.className = "w-14 h-10 text-center font-black text-peach-600 bg-white border-2 border-peach-400 rounded-xl focus:ring-2 focus:ring-peach-500 outline-none text-xl shadow-sm";
+        }
+      }
+      document.getElementById('l6-score-result').className = "text-sm font-bold text-slate-700";
+      document.getElementById('l6-score-result').textContent = "练习已重置";
+    }
+
+    // --- LEVEL 7 LOGIC (INTERACTIVE LINE MATCHING) ---
+    function loadLevel7() {
+      l7SelectedWord = null;
+      l7SelectedPinyin = null;
+      l7Connections = [];
+
+      const wordsCol = document.getElementById('l7-words-col');
+      const pinyinCol = document.getElementById('l7-pinyin-col');
+
+      wordsCol.innerHTML = '';
+      pinyinCol.innerHTML = '';
+
+      // Shuffle Pinyin column
+      const shuffledPinyin = [...L7_PAIRS].sort(() => Math.random() - 0.5);
+
+      L7_PAIRS.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `l7-word-${idx}`;
+        btn.dataset.word = item.word;
+        btn.className = "w-full p-3.5 bg-white hover:bg-orange-50 border-2 border-slate-200 text-slate-800 font-black text-lg rounded-2xl shadow-sm transition-all text-center btn-bouncy relative";
+        btn.innerHTML = `<span>${item.word}</span> <span class="w-3 h-3 rounded-full bg-peach-400 inline-block absolute right-3 top-1/2 -translate-y-1/2"></span>`;
+        btn.onclick = () => selectL7Word(btn, item.word);
+        wordsCol.appendChild(btn);
+      });
+
+      shuffledPinyin.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `l7-pinyin-${idx}`;
+        btn.dataset.pinyin = item.pinyin;
+        btn.className = "w-full p-3.5 bg-white hover:bg-orange-50 border-2 border-slate-200 text-peach-600 font-extrabold text-base rounded-2xl shadow-sm transition-all text-center btn-bouncy relative";
+        btn.innerHTML = `<span class="w-3 h-3 rounded-full bg-peach-400 inline-block absolute left-3 top-1/2 -translate-y-1/2"></span> <span>${item.pinyin}</span>`;
+        btn.onclick = () => selectL7Pinyin(btn, item.pinyin);
+        pinyinCol.appendChild(btn);
+      });
+
+      updateL7MatchedCount();
+      setTimeout(redrawL7Lines, 100);
+    }
+
+    function selectL7Word(btn, word) {
+      playSound('click');
+      // If already connected, do nothing
+      if (l7Connections.some(c => c.word === word)) return;
+
+      if (l7SelectedWord) {
+        l7SelectedWord.btn.classList.remove('ring-4', 'ring-peach-300', 'border-peach-500');
+      }
+
+      l7SelectedWord = { btn, word };
+      btn.classList.add('ring-4', 'ring-peach-300', 'border-peach-500');
+
+      checkL7MatchPair();
+    }
+
+    function selectL7Pinyin(btn, pinyin) {
+      playSound('click');
+      // If already connected, do nothing
+      if (l7Connections.some(c => c.pinyin === pinyin)) return;
+
+      if (l7SelectedPinyin) {
+        l7SelectedPinyin.btn.classList.remove('ring-4', 'ring-peach-300', 'border-peach-500');
+      }
+
+      l7SelectedPinyin = { btn, pinyin };
+      btn.classList.add('ring-4', 'ring-peach-300', 'border-peach-500');
+
+      checkL7MatchPair();
+    }
+
+    function checkL7MatchPair() {
+      if (l7SelectedWord && l7SelectedPinyin) {
+        const targetPair = L7_PAIRS.find(p => p.word === l7SelectedWord.word);
+
+        if (targetPair && targetPair.pinyin === l7SelectedPinyin.pinyin) {
+          playSound('correct');
+
+          l7Connections.push({
+            word: l7SelectedWord.word,
+            pinyin: l7SelectedPinyin.pinyin,
+            wordBtnId: l7SelectedWord.btn.id,
+            pinyinBtnId: l7SelectedPinyin.btn.id
+          });
+
+          l7SelectedWord.btn.className = "w-full p-3.5 bg-emerald-50 border-2 border-emerald-500 text-emerald-800 font-black text-lg rounded-2xl shadow-sm text-center relative cursor-default";
+          l7SelectedPinyin.btn.className = "w-full p-3.5 bg-emerald-50 border-2 border-emerald-500 text-emerald-800 font-extrabold text-base rounded-2xl shadow-sm text-center relative cursor-default";
+
+          l7SelectedWord = null;
+          l7SelectedPinyin = null;
+
+          updateL7MatchedCount();
+          redrawL7Lines();
+        } else {
+          playSound('wrong');
+
+          const wBtn = l7SelectedWord.btn;
+          const pBtn = l7SelectedPinyin.btn;
+
+          wBtn.classList.add('shake-anim', 'border-red-400');
+          pBtn.classList.add('shake-anim', 'border-red-400');
+
+          setTimeout(() => {
+            wBtn.classList.remove('shake-anim', 'border-red-400', 'ring-4', 'ring-peach-300', 'border-peach-500');
+            pBtn.classList.remove('shake-anim', 'border-red-400', 'ring-4', 'ring-peach-300', 'border-peach-500');
+            l7SelectedWord = null;
+            l7SelectedPinyin = null;
+          }, 500);
+        }
+      }
+    }
+
+    function redrawL7Lines() {
+      const svg = document.getElementById('match-svg-layer');
+      if (!svg) return;
+      svg.innerHTML = '';
+
+      const containerRect = document.getElementById('l7-matching-container').getBoundingClientRect();
+
+      l7Connections.forEach(conn => {
+        const wBtn = document.getElementById(conn.wordBtnId);
+        const pBtn = document.getElementById(conn.pinyinBtnId);
+
+        if (wBtn && pBtn) {
+          const wRect = wBtn.getBoundingClientRect();
+          const pRect = pBtn.getBoundingClientRect();
+
+          const x1 = wRect.right - containerRect.left;
+          const y1 = wRect.top + wRect.height / 2 - containerRect.top;
+          const x2 = pRect.left - containerRect.left;
+          const y2 = pRect.top + pRect.height / 2 - containerRect.top;
+
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          const dx = (x2 - x1) / 2;
+          const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+          line.setAttribute('d', d);
+          line.setAttribute('stroke', '#10b981');
+          line.setAttribute('stroke-width', '4');
+          line.setAttribute('fill', 'none');
+          line.setAttribute('stroke-linecap', 'round');
+          svg.appendChild(line);
+        }
+      });
+    }
+
+    function updateL7MatchedCount() {
+      const count = l7Connections.length;
+      document.getElementById('l7-matched-count').textContent = count;
+
+      const finishBtn = document.getElementById('l7-finish-btn');
+      if (count === L7_PAIRS.length) {
+        finishBtn.disabled = false;
+        finishBtn.className = "px-8 py-3 bg-gradient-to-r from-amber-400 to-peach-500 text-white font-black rounded-2xl text-base shadow-lg shadow-orange-200 btn-bouncy animate-bounce";
+      } else {
+        finishBtn.disabled = true;
+        finishBtn.className = "px-8 py-3 bg-slate-300 text-white font-black rounded-2xl text-sm opacity-60 cursor-not-allowed btn-bouncy";
+      }
+    }
+
+    function resetLevel7() {
+      playSound('click');
+      loadLevel7();
+    }
+
+    function finishLevel7() {
+      playSound('level-up');
+      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+
+      document.getElementById('v-score-3').textContent = `${l3Score} / 10 分`;
+      document.getElementById('v-score-4').textContent = `${l4Score} / 10 分`;
+      document.getElementById('v-score-6').textContent = `${l6Score} / 10 分`;
+
+      const grandTotal = l3Score + l4Score + l6Score;
+      document.getElementById('v-score-total').textContent = `${grandTotal} / 30 分`;
+
+      document.getElementById('victory-modal').classList.remove('hidden');
+    }
+
+    function restartFullChallenge() {
+      playSound('click');
+      document.getElementById('victory-modal').classList.add('hidden');
+      unlockedLevel = 1;
+      currentLevel = 1;
+      l1AttemptCount = 1;
+      l2AttemptCount = 1;
+      l3AttemptCount = 1;
+      l4AttemptCount = 1;
+      l5Index = 0;
+      totalScore = 0;
+
+      renderLevelPills();
+      loadLevel1();
+      loadLevel2();
+      loadLevel3();
+      loadLevel4();
+      loadLevel5();
+      loadLevel7();
+      switchLevel(1);
+    }
+
+    function updateTotalScore() {
+      totalScore = l3Score + l4Score + l6Score;
+      document.getElementById('global-total-score').textContent = totalScore;
+    }
+  </script>
+</body>
+</html>
