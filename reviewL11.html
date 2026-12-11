@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>汉语互动自习与复习乐园 · 生词与句型闯关</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpaper: '#FFFDF9',
+            warmcream: '#FFF8EE',
+            amberlight: '#FFEDD5',
+            peach: {
+              400: '#FB923C',
+              500: '#F97316',
+              600: '#EA580C',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Fredoka"', 'sans-serif'],
+            kaiti: ['KaiTi', '楷体', 'STKaiti', '"Noto Sans SC"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFF8EE;
+      background-image:
+        radial-gradient(#fed7aa 0.8px, transparent 0.8px),
+        radial-gradient(#fdba74 0.8px, #FFF8EE 0.8px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      font-family: 'Noto Sans SC', sans-serif;
+      color: #1E293B;
+    }
+
+    /* Tactile Bouncy Buttons */
+    .btn-bouncy {
+      transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-bouncy:active {
+      transform: scale(0.96) translateY(2px);
+    }
+
+    /* 3D Flip / Smooth Reveal Card for Page 1 */
+    .vocab-card {
+      perspective: 1000px;
+      border-radius: 18px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .vocab-card:hover {
+      transform: translateY(-4px);
+    }
+    .vocab-info-panel {
+      opacity: 0;
+      transform: translateY(6px);
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .vocab-card:hover .vocab-info-panel,
+    .vocab-card.revealed .vocab-info-panel {
+      opacity: 1;
+      transform: translateY(0);
+      max-height: 110px;
+      margin-top: 0.65rem;
+    }
+
+    /* Subtle Notebook Sketchbook Motif */
+    .notebook-motif {
+      background-image: linear-gradient(to bottom, transparent 94%, #ffedd5 95%);
+      background-size: 100% 24px;
+    }
+
+    /* Shake Animation */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake-anim {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Mic Pulse */
+    @keyframes mic-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(249, 115, 22, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+    }
+    .mic-recording {
+      animation: mic-pulse 1.3s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-200">
+
+  <!-- Sticky Header & Main Two-Page Navigation -->
+  <header class="bg-warmpaper/95 backdrop-blur-md border-b-2 border-orange-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 text-white flex items-center justify-center text-2xl shadow-md shadow-orange-200">
+          📒
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black text-slate-800 tracking-wide">汉语互动自习与复习乐园</h1>
+          <p class="text-xs text-orange-600 font-bold">认一认生词 · 句型小测试大闯关</p>
+        </div>
+      </div>
+
+      <!-- Two Main Pages Switcher -->
+      <nav class="flex items-center bg-orange-100/80 p-1.5 rounded-2xl border border-orange-200 w-full sm:w-auto">
+        <button id="nav-page-1" onclick="switchMainPage(1)" class="flex-1 sm:flex-none px-5 py-2 rounded-xl text-sm font-black transition-all flex items-center justify-center gap-2 bg-orange-500 text-white shadow-sm btn-bouncy">
+          <i class="fa-solid fa-book-open"></i>
+          <span>第一页：词汇自习</span>
+        </button>
+        <button id="nav-page-2" onclick="switchMainPage(2)" class="flex-1 sm:flex-none px-5 py-2 rounded-xl text-sm font-black transition-all flex items-center justify-center gap-2 text-slate-700 hover:text-orange-600 btn-bouncy">
+          <i class="fa-solid fa-gamepad"></i>
+          <span>第二页：小测试游戏</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================================= -->
+    <!-- PAGE 1: 词汇自习 (VOCABULARY SELF-STUDY)                   -->
+    <!-- ========================================================= -->
+    <section id="page-1-study" class="space-y-6">
+      <!-- Top Control Banner -->
+      <div class="bg-warmpaper rounded-3xl p-5 sm:p-6 border-2 border-orange-200 shadow-md shadow-orange-100/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-black">
+            <span>📒 本课核心生词（共 12 个）</span>
+          </div>
+          <h2 class="text-xl font-black text-slate-800">鼠标滑过或点击不会读的词语，自动显示拼音与英译！</h2>
+          <p class="text-xs sm:text-sm text-slate-500">点击卡片上的小喇叭 🔊 还可以反复听标准普通话发音哦。</p>
+        </div>
+
+        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+          <button id="toggle-all-vocab-btn" onclick="toggleAllVocabCards()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm shadow-md shadow-orange-200 btn-bouncy flex items-center justify-center gap-2">
+            <i id="toggle-all-icon" class="fa-solid fa-eye"></i>
+            <span id="toggle-all-text">全部翻开</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 12 Vocabulary Cards Grid -->
+      <div id="vocab-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Cards dynamically generated from VOCAB_LIST -->
+      </div>
+
+      <!-- Bottom Quick Action to Page 2 -->
+      <div class="bg-warmpaper rounded-3xl p-5 border-2 border-orange-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🎯</span>
+          <div>
+            <p class="font-black text-slate-800 text-sm sm:text-base">生词都认熟了吗？</p>
+            <p class="text-xs text-slate-500">进入第二页，通过语音认读、词意配对、句子填空和连词成句检验学习成果！</p>
+          </div>
+        </div>
+        <button onclick="switchMainPage(2)" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-sm shadow-md shadow-orange-200 btn-bouncy flex items-center justify-center gap-2">
+          <span>开始小测试游戏</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 2: 小测试游戏 (QUIZ & GAMES - 3 PARTS)               -->
+    <!-- ========================================================= -->
+    <section id="page-2-games" class="hidden space-y-6">
+
+      <!-- Sub-Navigation Tabs for the 3 Game Parts -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button id="subtab-part-1" onclick="switchGamePart(1)" class="p-4 rounded-2xl border-2 border-orange-500 bg-warmpaper shadow-md text-left transition-all btn-bouncy flex items-center justify-between">
+          <div>
+            <span class="text-xs font-black text-orange-600 block">第一部分</span>
+            <span class="text-base font-black text-slate-800">🎙️ 语音认读挑战</span>
+          </div>
+          <span id="badge-part-1" class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-black">进行中</span>
+        </button>
+
+        <button id="subtab-part-2" onclick="switchGamePart(2)" class="p-4 rounded-2xl border-2 border-orange-200 bg-warmpaper/80 hover:border-orange-400 text-left transition-all btn-bouncy flex items-center justify-between">
+          <div>
+            <span class="text-xs font-black text-slate-400 block">第二部分</span>
+            <span class="text-base font-black text-slate-800">🧩 词意配对与计时</span>
+          </div>
+          <span id="badge-part-2" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-black">练习/挑战</span>
+        </button>
+
+        <button id="subtab-part-3" onclick="switchGamePart(3)" class="p-4 rounded-2xl border-2 border-orange-200 bg-warmpaper/80 hover:border-orange-400 text-left transition-all btn-bouncy flex items-center justify-between">
+          <div>
+            <span class="text-xs font-black text-slate-400 block">第三部分</span>
+            <span class="text-base font-black text-slate-800">✍️ 句子填空与连词</span>
+          </div>
+          <span id="badge-part-3" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-black">填空/造句</span>
+        </button>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- PART 1: 认读挑战 (SPEECH RECOGNITION READING TEST)      -->
+      <!-- ======================================================= -->
+      <div id="game-part-1" class="bg-warmpaper rounded-3xl p-5 sm:p-7 border-2 border-orange-200 shadow-lg shadow-orange-100/50 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-orange-100 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-800">第一部分：生词语音认读挑战</h2>
+            <p class="text-xs sm:text-sm text-slate-500">先完成<b>阶段一：带拼音认读</b>，再挑战<b>阶段二：无拼音认读</b>！</p>
+          </div>
+
+          <!-- Stage Switcher Pills -->
+          <div class="flex items-center bg-orange-100 p-1 rounded-xl border border-orange-200">
+            <button id="p1-stage-1-btn" onclick="setPart1Stage(1)" class="px-3.5 py-1.5 rounded-lg text-xs font-black bg-orange-500 text-white shadow-sm transition-all">
+              阶段1：带拼音认读
+            </button>
+            <button id="p1-stage-2-btn" onclick="setPart1Stage(2)" class="px-3.5 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:text-orange-600 transition-all">
+              阶段2：无拼音认读
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-black text-slate-600">
+            <span id="p1-stage-label">当前阶段：带拼音认读（请大声读出下方词语）</span>
+            <span id="p1-progress-text" class="text-orange-600">0 / 12</span>
+          </div>
+          <div class="w-full h-3 bg-orange-100 rounded-full overflow-hidden">
+            <div id="p1-progress-bar" class="h-full bg-gradient-to-r from-orange-400 to-amber-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Active Word Flashcard for Speech Recognition -->
+        <div id="p1-card-area" class="bg-warmcream rounded-3xl p-6 sm:p-8 border-2 border-orange-200 text-center space-y-5 max-w-xl mx-auto shadow-inner">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+            <span id="p1-card-num">第 1 / 12 个生词</span>
+            <button onclick="speakCurrentP1Word()" class="px-3 py-1 rounded-full bg-white border border-orange-200 text-orange-600 hover:bg-orange-50 font-bold btn-bouncy">
+              <i class="fa-solid fa-volume-high mr-1"></i> 听示范音
+            </button>
+          </div>
+
+          <div class="py-3 space-y-2">
+            <div id="p1-pinyin-display" class="text-2xl sm:text-3xl font-extrabold text-orange-600 tracking-wider">
+              cháng
+            </div>
+            <div id="p1-hanzi-display" class="text-5xl sm:text-6xl font-black text-slate-800 tracking-widest">
+              常
+            </div>
+          </div>
+
+          <!-- Microphone Trigger & Live Feedback -->
+          <div class="space-y-3">
+            <button id="p1-mic-btn" onclick="startSpeechRecognition()" class="w-20 h-20 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-3xl shadow-lg shadow-orange-200 mx-auto flex items-center justify-center btn-bouncy">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
+            <p id="p1-mic-status" class="text-sm font-bold text-slate-600">点击麦克风按钮，清晰读出上面的词语</p>
+            <div id="p1-recognized-box" class="hidden inline-block px-4 py-1.5 rounded-xl bg-white border border-orange-200 text-xs font-bold text-slate-700">
+              识别结果：<span id="p1-recognized-text" class="text-orange-600 font-black"></span>
+            </div>
+          </div>
+
+          <!-- Navigation & Fallback Manual Pass -->
+          <div class="pt-3 border-t border-orange-200/70 flex flex-wrap items-center justify-between gap-2">
+            <button onclick="prevP1Word()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 btn-bouncy">
+              <i class="fa-solid fa-chevron-left mr-1"></i> 上一个
+            </button>
+
+            <button onclick="manualPassP1Word()" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-black btn-bouncy" title="若设备无麦克风或环境嘈杂，可点击确认已掌握">
+              <i class="fa-solid fa-check-double mr-1"></i> 我会读了（跳过/通过）
+            </button>
+
+            <button onclick="nextP1Word()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 btn-bouncy">
+              下一个 <i class="fa-solid fa-chevron-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage / Part Completion Banner -->
+        <div id="p1-complete-banner" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 text-center space-y-3">
+          <div class="text-3xl">🎉</div>
+          <h3 id="p1-complete-title" class="text-lg font-black text-emerald-800">恭喜完成本阶段全部 12 个生词认读！</h3>
+          <p id="p1-complete-desc" class="text-xs sm:text-sm text-emerald-700">你读得非常标准！现在可以进入无拼音挑战，或前往第二部分。</p>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button id="p1-next-stage-action" onclick="setPart1Stage(2)" class="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm shadow-md btn-bouncy">
+              进入阶段2：无拼音认读 <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+            <button onclick="switchGamePart(2)" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-md btn-bouncy">
+              前往第二部分：词意配对 <i class="fa-solid fa-puzzle-piece ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- PART 2: 词意配对 (WORD & MEANING MATCHING + 5-MIN TIMER) -->
+      <!-- ======================================================= -->
+      <div id="game-part-2" class="hidden bg-warmpaper rounded-3xl p-5 sm:p-7 border-2 border-orange-200 shadow-lg shadow-orange-100/50 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-orange-100 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-800">第二部分：词与意思配对挑战</h2>
+            <p class="text-xs sm:text-sm text-slate-500">先在<b>练习模式</b>中熟悉配对，熟练后再开启<b>5分钟限时挑战</b>！</p>
+          </div>
+
+          <!-- Mode Switcher & Timer Display -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center bg-orange-100 p-1 rounded-xl border border-orange-200">
+              <button id="p2-mode-practice-btn" onclick="startPart2Mode('practice')" class="px-3.5 py-1.5 rounded-lg text-xs font-black bg-orange-500 text-white shadow-sm transition-all">
+                练习模式
+              </button>
+              <button id="p2-mode-timed-btn" onclick="startPart2Mode('timed')" class="px-3.5 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:text-orange-600 transition-all">
+                ⏱️ 5分钟限时挑战
+              </button>
+            </div>
+
+            <div id="p2-timer-pill" class="hidden px-4 py-1.5 rounded-xl bg-red-50 border-2 border-red-200 text-red-600 font-mono font-black text-base flex items-center gap-1.5">
+              <i class="fa-solid fa-stopwatch"></i>
+              <span id="p2-timer-text">05:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats & Encouragement Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-warmcream px-4 py-3 rounded-2xl border border-orange-200 text-xs sm:text-sm font-bold">
+          <div class="flex items-center gap-4">
+            <span>已配对：<b id="p2-matched-count" class="text-emerald-600">0 / 12</b></span>
+            <span>失误次数：<b id="p2-mistake-count" class="text-rose-500">0</b></span>
+          </div>
+          <div id="p2-hint-msg" class="text-orange-600">
+            点击一个中文词语，再点击对应的英文意思进行配对！
+          </div>
+        </div>
+
+        <!-- Two-Column Click-to-Pair Matching Board -->
+        <div class="grid grid-cols-2 gap-4 sm:gap-8">
+          <!-- Left: 12 Chinese Words -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-black text-slate-400 text-center uppercase tracking-wider">中文生词</h3>
+            <div id="p2-hanzi-col" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Dynamic -->
+            </div>
+          </div>
+
+          <!-- Right: 12 English Meanings -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-black text-slate-400 text-center uppercase tracking-wider">英文释义</h3>
+            <div id="p2-meaning-col" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Dynamic -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Part 2 Completion Banner -->
+        <div id="p2-complete-banner" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 text-center space-y-3">
+          <div class="text-3xl">🏆</div>
+          <h3 id="p2-complete-title" class="text-lg font-black text-emerald-800">太棒了！全部 12 组词意配对成功！</h3>
+          <p id="p2-complete-desc" class="text-xs sm:text-sm text-emerald-700"></p>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button id="p2-upgrade-timed-btn" onclick="startPart2Mode('timed')" class="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm shadow-md btn-bouncy">
+              ⏱️ 立即开启5分钟限时挑战
+            </button>
+            <button onclick="switchGamePart(3)" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-md btn-bouncy">
+              进入第三部分：句子填空 <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- PART 3: 句子填空与连词成句 (IMAGE 2 PATTERNS)           -->
+      <!-- ======================================================= -->
+      <div id="game-part-3" class="hidden space-y-6">
+
+        <!-- STEP 3A: 句子填空 (PRACTICE & 5-MIN TIMED CHALLENGE) -->
+        <div class="bg-warmpaper rounded-3xl p-5 sm:p-7 border-2 border-orange-200 shadow-lg shadow-orange-100/50 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-orange-100 pb-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-orange-100 text-orange-700 text-xs font-black mb-1">
+                <span>第三部分 · 第一关</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">句子填空题（“常（常）”与“常……，不常……”句型）</h2>
+              <p class="text-xs sm:text-sm text-slate-500">先完成练习模式，再在<b>5分钟限时挑战</b>中完成全部填空，即可解锁 5 道连词成句！</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center bg-orange-100 p-1 rounded-xl border border-orange-200">
+                <button id="p3-mode-practice-btn" onclick="startPart3Mode('practice')" class="px-3.5 py-1.5 rounded-lg text-xs font-black bg-orange-500 text-white shadow-sm transition-all">
+                  练习模式
+                </button>
+                <button id="p3-mode-timed-btn" onclick="startPart3Mode('timed')" class="px-3.5 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:text-orange-600 transition-all">
+                  ⏱️ 5分钟限时挑战
+                </button>
+              </div>
+
+              <div id="p3-timer-pill" class="hidden px-4 py-1.5 rounded-xl bg-red-50 border-2 border-red-200 text-red-600 font-mono font-black text-base flex items-center gap-1.5">
+                <i class="fa-solid fa-stopwatch"></i>
+                <span id="p3-timer-text">05:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clickable Word Bank for Fill-in-the-Blank -->
+          <div class="bg-warmcream p-4 rounded-2xl border-2 border-orange-200/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-orange-700">📦 选词词库（先点击下方题目中的空格，再点击词库中的词语填入）：</span>
+              <button onclick="resetPart3Blanks()" class="text-xs font-bold text-slate-500 hover:text-orange-600 underline">
+                清空重填
+              </button>
+            </div>
+            <div id="p3-word-bank" class="flex flex-wrap gap-2 pt-1">
+              <!-- Dynamic Word Chips -->
+            </div>
+          </div>
+
+          <!-- 8 Sentences Derived from Image 2 -->
+          <div id="p3-sentences-list" class="space-y-3.5">
+            <!-- Dynamic Sentences -->
+          </div>
+
+          <!-- Submit Fill-in-the-Blank Button -->
+          <div class="pt-4 border-t border-orange-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div id="p3-feedback-msg" class="text-sm font-bold text-slate-600">
+              填满全部 8 道句子后，点击右侧按钮提交检查！
+            </div>
+            <div class="flex items-center gap-2.5 w-full sm:w-auto">
+              <button onclick="checkPart3Blanks()" class="w-full sm:w-auto px-7 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm shadow-md shadow-orange-200 btn-bouncy flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check-circle"></i>
+                <span>检查句子填空答案</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3B: UNLOCKED 5 UNSCRAMBLE EXERCISES (UNTIMED) -->
+        <div id="p3-unscramble-section" class="hidden bg-warmpaper rounded-3xl p-5 sm:p-7 border-2 border-emerald-300 shadow-lg shadow-emerald-100/50 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-emerald-100 pb-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black mb-1">
+                <span>🔓 挑战成功解锁 · 无需计时</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">第三部分 · 第二关：连词成句练习（共 5 题）</h2>
+              <p class="text-xs sm:text-sm text-slate-500">按顺序点击打乱的词语卡片，组成通顺正确的句子（点击已选词语可退回）。</p>
+            </div>
+            <span id="p3-unscramble-score" class="px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
+              已完成：0 / 5 题
+            </span>
+          </div>
+
+          <div id="p3-unscramble-list" class="space-y-5">
+            <!-- 5 Unscramble Cards Dynamically Generated -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Generic Time-Up / Celebration Modal -->
+  <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-warmpaper rounded-3xl p-6 sm:p-8 max-w-md w-full border-4 border-orange-300 shadow-2xl text-center space-y-5">
+      <div id="modal-emoji" class="text-5xl">🎉</div>
+      <h3 id="modal-title" class="text-2xl font-black text-slate-800">太棒了！</h3>
+      <p id="modal-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button id="modal-primary-btn" onclick="closeCustomModal()" class="px-7 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm shadow-md btn-bouncy">
+          继续加油！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. NEW TARGET VOCABULARY (12 WORDS FROM IMAGE 1)
+    // =========================================================================
+    const VOCAB_LIST = [
+      { id: 1, hanzi: '常', pinyin: 'cháng', en: 'often / frequently' },
+      { id: 2, hanzi: '表扬', pinyin: 'biǎo yáng', en: 'to praise' },
+      { id: 3, hanzi: '喝', pinyin: 'hē', en: 'to drink' },
+      { id: 4, hanzi: '茶', pinyin: 'chá', en: 'tea' },
+      { id: 5, hanzi: '汉语', pinyin: 'Hàn yǔ', en: 'Chinese language' },
+      { id: 6, hanzi: '酒', pinyin: 'jiǔ', en: 'alcohol / wine' },
+      { id: 7, hanzi: '坐', pinyin: 'zuò', en: 'to sit / to take (transport)' },
+      { id: 8, hanzi: '地铁', pinyin: 'dì tiě', en: 'subway / metro' },
+      { id: 9, hanzi: '那儿', pinyin: 'nàr', en: 'there' },
+      { id: 10, hanzi: '看', pinyin: 'kàn', en: 'to look / watch / read' },
+      { id: 11, hanzi: '漫画', pinyin: 'màn huà', en: 'comic / manga' },
+      { id: 12, hanzi: '报纸', pinyin: 'bào zhǐ', en: 'newspaper' }
+    ];
+
+    // =========================================================================
+    // 2. NEW SENTENCE FILL-IN-THE-BLANK DATA (BASED ON IMAGE 2)
+    // =========================================================================
+    const FILL_SENTENCES = [
+      { id: 1, before: '小华', after: '去图书馆。', answer: '常常', hint: 'often (reduplicated)' },
+      { id: 2, before: '老师常常', after: '我们。', answer: '表扬', hint: 'praise' },
+      { id: 3, before: '爷爷常常', after: '。', answer: '喝茶', hint: 'drink tea' },
+      { id: 4, before: '奶奶常常说', after: '。', answer: '汉语', hint: 'Chinese language' },
+      { id: 5, before: '他常看', after: '，不常看报纸。', answer: '漫画', hint: 'comics' },
+      { id: 6, before: '妈妈常喝茶，', after: '喝酒。', answer: '不常', hint: 'not often' },
+      { id: 7, before: '妹妹', after: '用勺子，不常用筷子。', answer: '常', hint: 'often' },
+      { id: 8, before: '他常看漫画，不常看', after: '。', answer: '报纸', hint: 'newspaper' }
+    ];
+
+    const FILL_WORD_BANK = ['常常', '表扬', '喝茶', '汉语', '漫画', '不常', '常', '报纸'];
+
+    // =========================================================================
+    // 3. NEW UNSCRAMBLE SENTENCES DATA (5 EXERCISES FROM IMAGE 2)
+    // =========================================================================
+    const UNSCRAMBLE_SENTENCES = [
+      { id: 1, tiles: ['老师', '常常', '表扬', '我们', '。'], target: '老师常常表扬我们。' },
+      { id: 2, tiles: ['爷爷', '常常', '喝茶', '。'], target: '爷爷常常喝茶。' },
+      { id: 3, tiles: ['奶奶', '常常', '说', '汉语', '。'], target: '奶奶常常说汉语。' },
+      { id: 4, tiles: ['他', '常', '看', '漫画', '，', '不常', '看', '报纸', '。'], target: '他常看漫画，不常看报纸。' },
+      { id: 5, tiles: ['妈妈', '常', '喝茶', '，', '不常', '喝酒', '。'], target: '妈妈常喝茶，不常喝酒。' }
+    ];
+
+    // =========================================================================
+    // AUDIO & SPEECH UTILITIES
+    // =========================================================================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTone(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'success') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.22);
+        gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      } else if (type === 'error') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(165, audioCtx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.28);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.28);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(460, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.06);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.06);
+      }
+    }
+
+    function speakChinese(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    // =========================================================================
+    // PAGE & TAB NAVIGATION
+    // =========================================================================
+    function switchMainPage(pageNum) {
+      playTone('click');
+      const p1 = document.getElementById('page-1-study');
+      const p2 = document.getElementById('page-2-games');
+      const b1 = document.getElementById('nav-page-1');
+      const b2 = document.getElementById('nav-page-2');
+
+      if (pageNum === 1) {
+        p1.classList.remove('hidden');
+        p2.classList.add('hidden');
+        b1.className = 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-sm font-black transition-all flex items-center justify-center gap-2 bg-orange-500 text-white shadow-sm btn-bouncy';
+        b2.className = 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-sm font-black transition-all flex items-center justify-center gap-2 text-slate-700 hover:text-orange-600 btn-bouncy';
+      } else {
+        p1.classList.add('hidden');
+        p2.classList.remove('hidden');
+        b2.className = 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-sm font-black transition-all flex items-center justify-center gap-2 bg-orange-500 text-white shadow-sm btn-bouncy';
+        b1.className = 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-sm font-black transition-all flex items-center justify-center gap-2 text-slate-700 hover:text-orange-600 btn-bouncy';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchGamePart(partNum) {
+      playTone('click');
+      for (let i = 1; i <= 3; i++) {
+        const partEl = document.getElementById(`game-part-${i}`);
+        const tabEl = document.getElementById(`subtab-part-${i}`);
+        if (i === partNum) {
+          partEl.classList.remove('hidden');
+          tabEl.className = 'p-4 rounded-2xl border-2 border-orange-500 bg-warmpaper shadow-md text-left transition-all btn-bouncy flex items-center justify-between';
+        } else {
+          partEl.classList.add('hidden');
+          tabEl.className = 'p-4 rounded-2xl border-2 border-orange-200 bg-warmpaper/80 hover:border-orange-400 text-left transition-all btn-bouncy flex items-center justify-between';
+        }
+      }
+    }
+
+    // =========================================================================
+    // PAGE 1: VOCABULARY SELF-STUDY RENDERING & INTERACTIONS
+    // =========================================================================
+    let allVocabRevealed = false;
+
+    function renderVocabGrid() {
+      const grid = document.getElementById('vocab-grid');
+      grid.innerHTML = '';
+
+      VOCAB_LIST.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.id = `vocab-card-${item.id}`;
+        card.className = 'vocab-card notebook-motif bg-warmpaper border-2 border-orange-200 hover:border-orange-400 p-5 shadow-md shadow-orange-100/50 cursor-pointer flex flex-col items-center justify-center text-center relative select-none';
+        card.innerHTML = `
+          <!-- Top Notebook Corner Badge & Audio Button -->
+          <div class="w-full flex items-center justify-between mb-2">
+            <span class="text-xs font-black text-orange-400 bg-orange-50 px-2 py-0.5 rounded-lg border border-orange-100">
+              #${index + 1}
+            </span>
+            <button onclick="event.stopPropagation(); speakChinese('${item.hanzi}')" class="w-8 h-8 rounded-full bg-orange-100 hover:bg-orange-500 text-orange-600 hover:text-white flex items-center justify-center text-xs transition-colors btn-bouncy" title="点击听发音">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+          </div>
+
+          <!-- Large Crisp Chinese Character -->
+          <div class="text-4xl sm:text-5xl font-black text-slate-800 tracking-wider py-2">
+            ${item.hanzi}
+          </div>
+
+          <!-- Hint Indicator when hidden -->
+          <div class="text-[11px] font-bold text-orange-400/90 mt-1 card-hint-label">
+            滑过或点击看拼音
+          </div>
+
+          <!-- Auto-Reveal Pinyin & English Meaning -->
+          <div class="vocab-info-panel w-full pt-2 border-t border-dashed border-orange-200">
+            <div class="text-base sm:text-lg font-extrabold text-orange-600">${item.pinyin}</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">${item.en}</div>
+          </div>
+        `;
+
+        // Tap / Click support for touchscreens & desktop
+        card.addEventListener('click', () => {
+          card.classList.toggle('revealed');
+          speakChinese(item.hanzi);
+        });
+
+        // Speak on hover if desktop user hovers deliberately
+        card.addEventListener('mouseenter', () => {
+          // Visual reveal happens via CSS :hover
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleAllVocabCards() {
+      playTone('click');
+      allVocabRevealed = !allVocabRevealed;
+      const cards = document.querySelectorAll('.vocab-card');
+      const btnText = document.getElementById('toggle-all-text');
+      const btnIcon = document.getElementById('toggle-all-icon');
+
+      cards.forEach(card => {
+        if (allVocabRevealed) {
+          card.classList.add('revealed');
+        } else {
+          card.classList.remove('revealed');
+        }
+      });
+
+      if (allVocabRevealed) {
+        btnText.textContent = '全部隐藏';
+        btnIcon.className = 'fa-solid fa-eye-slash';
+      } else {
+        btnText.textContent = '全部翻开';
+        btnIcon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    // =========================================================================
+    // PAGE 2 - PART 1: SPEECH RECOGNITION READING TEST
+    // =========================================================================
+    let p1Stage = 1; // 1 = with pinyin, 2 = without pinyin
+    let p1CurrentIndex = 0;
+    let p1Stage1Passed = new Set();
+    let p1Stage2Passed = new Set();
+    let recognition = null;
+
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'zh-CN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 3;
+
+      recognition.onstart = () => {
+        const micBtn = document.getElementById('p1-mic-btn');
+        const statusEl = document.getElementById('p1-mic-status');
+        micBtn.classList.add('mic-recording');
+        statusEl.textContent = '正在聆听中... 请大声读出这个词语！';
+        statusEl.className = 'text-sm font-black text-orange-600';
+      };
+
+      recognition.onresult = (event) => {
+        const micBtn = document.getElementById('p1-mic-btn');
+        micBtn.classList.remove('mic-recording');
+
+        const transcripts = [];
+        for (let i = 0; i < event.results[0].length; i++) {
+          transcripts.push(event.results[0][i].transcript.replace(/[。，！？、\s]/g, ''));
+        }
+
+        const spoken = transcripts[0] || '';
+        const targetWord = VOCAB_LIST[p1CurrentIndex].hanzi;
+
+        const recBox = document.getElementById('p1-recognized-box');
+        const recText = document.getElementById('p1-recognized-text');
+        recBox.classList.remove('hidden');
+        recText.textContent = spoken || '(未听清)';
+
+        // Kid-friendly matching: check if any alternative contains the target word or matches single-character homophone tolerance
+        const isMatch = transcripts.some(t => t.includes(targetWord) || targetWord.includes(t) && t.length > 0);
+
+        if (isMatch) {
+          handleP1WordSuccess(spoken);
+        } else {
+          playTone('error');
+          const statusEl = document.getElementById('p1-mic-status');
+          statusEl.textContent = `听到的是“${spoken}”，再试一次读“${targetWord}”吧！`;
+          statusEl.className = 'text-sm font-bold text-rose-500';
+        }
+      };
+
+      recognition.onerror = (event) => {
+        const micBtn = document.getElementById('p1-mic-btn');
+        micBtn.classList.remove('mic-recording');
+        const statusEl = document.getElementById('p1-mic-status');
+        statusEl.textContent = '麦克风未开启或权限受限，可直接点击下方“我会读了（跳过/通过）”。';
+        statusEl.className = 'text-xs font-bold text-amber-700';
+      };
+
+      recognition.onend = () => {
+        const micBtn = document.getElementById('p1-mic-btn');
+        micBtn.classList.remove('mic-recording');
+      };
+    }
+
+    function startSpeechRecognition() {
+      playTone('click');
+      if (!recognition) {
+        initSpeechRecognition();
+      }
+      if (!recognition) {
+        const statusEl = document.getElementById('p1-mic-status');
+        statusEl.textContent = '当前浏览器不支持语音识别，请点击下方“我会读了（跳过/通过）”继续练习！';
+        statusEl.className = 'text-xs font-bold text-amber-700';
+        return;
+      }
+      try {
+        recognition.start();
+      } catch (e) {
+        // Already started
+      }
+    }
+
+    function handleP1WordSuccess(recognizedStr) {
+      playTone('success');
+      const currentWord = VOCAB_LIST[p1CurrentIndex];
+      const passedSet = p1Stage === 1 ? p1Stage1Passed : p1Stage2Passed;
+      passedSet.add(currentWord.id);
+
+      const statusEl = document.getElementById('p1-mic-status');
+      statusEl.textContent = `太棒了！“${currentWord.hanzi}”发音非常准确！`;
+      statusEl.className = 'text-sm font-black text-emerald-600';
+
+      updatePart1UI();
+
+      setTimeout(() => {
+        if (passedSet.size < VOCAB_LIST.length) {
+          // Move to next unpassed word
+          let nextIdx = (p1CurrentIndex + 1) % VOCAB_LIST.length;
+          while (passedSet.has(VOCAB_LIST[nextIdx].id)) {
+            nextIdx = (nextIdx + 1) % VOCAB_LIST.length;
+          }
+          p1CurrentIndex = nextIdx;
+          updatePart1UI();
+        }
+      }, 850);
+    }
+
+    function manualPassP1Word() {
+      handleP1WordSuccess(VOCAB_LIST[p1CurrentIndex].hanzi);
+    }
+
+    function setPart1Stage(stage) {
+      playTone('click');
+      p1Stage = stage;
+      p1CurrentIndex = 0;
+
+      const btn1 = document.getElementById('p1-stage-1-btn');
+      const btn2 = document.getElementById('p1-stage-2-btn');
+      if (stage === 1) {
+        btn1.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-orange-500 text-white shadow-sm transition-all';
+        btn2.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:text-orange-600 transition-all';
+      } else {
+        btn2.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-orange-500 text-white shadow-sm transition-all';
+        btn1.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:text-orange-600 transition-all';
+      }
+      updatePart1UI();
+    }
+
+    function updatePart1UI() {
+      const item = VOCAB_LIST[p1CurrentIndex];
+      const passedSet = p1Stage === 1 ? p1Stage1Passed : p1Stage2Passed;
+
+      document.getElementById('p1-card-num').textContent = `第 ${p1CurrentIndex + 1} / ${VOCAB_LIST.length} 个生词`;
+      document.getElementById('p1-hanzi-display').textContent = item.hanzi;
+
+      const pinyinEl = document.getElementById('p1-pinyin-display');
+      if (p1Stage === 1) {
+        pinyinEl.textContent = item.pinyin;
+        pinyinEl.classList.remove('hidden');
+        document.getElementById('p1-stage-label').textContent = '当前阶段：阶段1 · 带拼音认读';
+      } else {
+        pinyinEl.classList.add('hidden');
+        document.getElementById('p1-stage-label').textContent = '当前阶段：阶段2 · 无拼音独立认读';
+      }
+
+      document.getElementById('p1-recognized-box').classList.add('hidden');
+      document.getElementById('p1-mic-status').textContent = '点击麦克风按钮，清晰读出上面的词语';
+      document.getElementById('p1-mic-status').className = 'text-sm font-bold text-slate-600';
+
+      const count = passedSet.size;
+      document.getElementById('p1-progress-text').textContent = `${count} / ${VOCAB_LIST.length}`;
+      document.getElementById('p1-progress-bar').style.width = `${(count / VOCAB_LIST.length) * 100}%`;
+
+      const completeBanner = document.getElementById('p1-complete-banner');
+      if (count === VOCAB_LIST.length) {
+        completeBanner.classList.remove('hidden');
+        const nextStageBtn = document.getElementById('p1-next-stage-action');
+        if (p1Stage === 1) {
+          document.getElementById('p1-complete-title').textContent = '🎉 阶段1（带拼音认读）全部通关！';
+          document.getElementById('p1-complete-desc').textContent = '接下来请挑战去掉拼音后独立认读全部 12 个生词！';
+          nextStageBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('p1-complete-title').textContent = '🏆 恭喜！带拼音与无拼音认读全部通关！';
+          document.getElementById('p1-complete-desc').textContent = '你已经完全掌握了本课所有生词的读音，快进入第二部分配对游戏吧！';
+          nextStageBtn.classList.add('hidden');
+          document.getElementById('badge-part-1').textContent = '已通关 ⭐';
+          document.getElementById('badge-part-1').className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-black';
+        }
+      } else {
+        completeBanner.classList.add('hidden');
+      }
+    }
+
+    function prevP1Word() {
+      playTone('click');
+      p1CurrentIndex = (p1CurrentIndex - 1 + VOCAB_LIST.length) % VOCAB_LIST.length;
+      updatePart1UI();
+    }
+
+    function nextP1Word() {
+      playTone('click');
+      p1CurrentIndex = (p1CurrentIndex + 1) % VOCAB_LIST.length;
+      updatePart1UI();
+    }
+
+    function speakCurrentP1Word() {
+      speakChinese(VOCAB_LIST[p1CurrentIndex].hanzi);
+    }
+
+    // =========================================================================
+    // PAGE 2 - PART 2: WORD & MEANING MATCHING (PRACTICE & 5-MIN TIMER)
+    // =========================================================================
+    let p2Mode = 'practice'; // 'practice' | 'timed'
+    let p2SelectedHanziId = null;
+    let p2SelectedMeaningId = null;
+    let p2MatchedIds = new Set();
+    let p2Mistakes = 0;
+    let p2TimerInterval = null;
+    let p2SecondsLeft = 300; // 5 minutes
+
+    function startPart2Mode(mode) {
+      playTone('click');
+      p2Mode = mode;
+      p2SelectedHanziId = null;
+      p2SelectedMeaningId = null;
+      p2MatchedIds = new Set();
+      p2Mistakes = 0;
+      clearInterval(p2TimerInterval);
+
+      const pracBtn = document.getElementById('p2-mode-practice-btn');
+      const timedBtn = document.getElementById('p2-mode-timed-btn');
+      const timerPill = document.getElementById('p2-timer-pill');
+
+      if (mode === 'practice') {
+        pracBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-orange-500 text-white shadow-sm transition-all';
+        timedBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:text-orange-600 transition-all';
+        timerPill.classList.add('hidden');
+      } else {
+        timedBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-orange-500 text-white shadow-sm transition-all';
+        pracBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:text-orange-600 transition-all';
+        timerPill.classList.remove('hidden');
+        p2SecondsLeft = 300;
+        updateTimerDisplay('p2-timer-text', p2SecondsLeft);
+        p2TimerInterval = setInterval(() => {
+          p2SecondsLeft--;
+          updateTimerDisplay('p2-timer-text', p2SecondsLeft);
+          if (p2SecondsLeft <= 0) {
+            clearInterval(p2TimerInterval);
+            showCustomModal('⏰', '时间到啦！', '5分钟计时结束，差一点点就全部配对成功了！再挑战一次吧！', () => startPart2Mode('timed'));
+          }
+        }, 1000);
+      }
+
+      document.getElementById('p2-complete-banner').classList.add('hidden');
+      renderPart2Board();
+    }
+
+    function renderPart2Board() {
+      const hanziCol = document.getElementById('p2-hanzi-col');
+      const meaningCol = document.getElementById('p2-meaning-col');
+      hanziCol.innerHTML = '';
+      meaningCol.innerHTML = '';
+
+      const shuffledHanzi = [...VOCAB_LIST].sort(() => Math.random() - 0.5);
+      const shuffledMeanings = [...VOCAB_LIST].sort(() => Math.random() - 0.5);
+
+      shuffledHanzi.forEach(item => {
+        const btn = document.createElement('button');
+        btn.id = `p2-h-${item.id}`;
+        btn.className = 'p-3.5 rounded-2xl border-2 border-orange-200 bg-white hover:border-orange-400 font-black text-lg text-slate-800 shadow-sm transition-all btn-bouncy text-center';
+        btn.textContent = item.hanzi;
+        btn.onclick = () => selectP2Item('hanzi', item.id);
+        hanziCol.appendChild(btn);
+      });
+
+      shuffledMeanings.forEach(item => {
+        const btn = document.createElement('button');
+        btn.id = `p2-m-${item.id}`;
+        btn.className = 'p-3 rounded-2xl border-2 border-orange-200 bg-white hover:border-orange-400 font-bold text-xs sm:text-sm text-slate-700 shadow-sm transition-all btn-bouncy text-center min-h-[54px] flex items-center justify-center';
+        btn.textContent = item.en;
+        btn.onclick = () => selectP2Item('meaning', item.id);
+        meaningCol.appendChild(btn);
+      });
+
+      updatePart2Stats();
+    }
+
+    function selectP2Item(type, id) {
+      if (p2MatchedIds.has(id)) return;
+      playTone('click');
+
+      if (type === 'hanzi') {
+        if (p2SelectedHanziId !== null) {
+          const prev = document.getElementById(`p2-h-${p2SelectedHanziId}`);
+          if (prev && !p2MatchedIds.has(p2SelectedHanziId)) {
+            prev.className = 'p-3.5 rounded-2xl border-2 border-orange-200 bg-white hover:border-orange-400 font-black text-lg text-slate-800 shadow-sm transition-all btn-bouncy text-center';
+          }
+        }
+        p2SelectedHanziId = id;
+        const curr = document.getElementById(`p2-h-${id}`);
+        curr.className = 'p-3.5 rounded-2xl border-2 border-orange-500 bg-orange-100 font-black text-lg text-orange-700 shadow-md ring-2 ring-orange-300 transition-all btn-bouncy text-center';
+      } else {
+        if (p2SelectedMeaningId !== null) {
+          const prev = document.getElementById(`p2-m-${p2SelectedMeaningId}`);
+          if (prev && !p2MatchedIds.has(p2SelectedMeaningId)) {
+            prev.className = 'p-3 rounded-2xl border-2 border-orange-200 bg-white hover:border-orange-400 font-bold text-xs sm:text-sm text-slate-700 shadow-sm transition-all btn-bouncy text-center min-h-[54px] flex items-center justify-center';
+          }
+        }
+        p2SelectedMeaningId = id;
+        const curr = document.getElementById(`p2-m-${id}`);
+        curr.className = 'p-3 rounded-2xl border-2 border-orange-500 bg-orange-100 font-bold text-xs sm:text-sm text-orange-700 shadow-md ring-2 ring-orange-300 transition-all btn-bouncy text-center min-h-[54px] flex items-center justify-center';
+      }
+
+      if (p2SelectedHanziId !== null && p2SelectedMeaningId !== null) {
+        const hBtn = document.getElementById(`p2-h-${p2SelectedHanziId}`);
+        const mBtn = document.getElementById(`p2-m-${p2SelectedMeaningId}`);
+
+        if (p2SelectedHanziId === p2SelectedMeaningId) {
+          playTone('success');
+          p2MatchedIds.add(p2SelectedHanziId);
+
+          hBtn.className = 'p-3.5 rounded-2xl border-2 border-emerald-400 bg-emerald-50 font-black text-lg text-emerald-700 opacity-75 cursor-default text-center';
+          mBtn.className = 'p-3 rounded-2xl border-2 border-emerald-400 bg-emerald-50 font-bold text-xs sm:text-sm text-emerald-700 opacity-75 cursor-default text-center min-h-[54px] flex items-center justify-center';
+
+          const matchedWord = VOCAB_LIST.find(v => v.id === p2SelectedHanziId);
+          if (matchedWord) speakChinese(matchedWord.hanzi);
+
+          p2SelectedHanziId = null;
+          p2SelectedMeaningId = null;
+          updatePart2Stats();
+        } else {
+          playTone('error');
+          p2Mistakes++;
+          hBtn.classList.add('shake-anim', 'border-rose-400');
+          mBtn.classList.add('shake-anim', 'border-rose-400');
+
+          const tempH = p2SelectedHanziId;
+          const tempM = p2SelectedMeaningId;
+          p2SelectedHanziId = null;
+          p2SelectedMeaningId = null;
+
+          setTimeout(() => {
+            if (!p2MatchedIds.has(tempH)) {
+              hBtn.className = 'p-3.5 rounded-2xl border-2 border-orange-200 bg-white hover:border-orange-400 font-black text-lg text-slate-800 shadow-sm transition-all btn-bouncy text-center';
+            }
+            if (!p2MatchedIds.has(tempM)) {
+              mBtn.className = 'p-3 rounded-2xl border-2 border-orange-200 bg-white hover:border-orange-400 font-bold text-xs sm:text-sm text-slate-700 shadow-sm transition-all btn-bouncy text-center min-h-[54px] flex items-center justify-center';
+            }
+          }, 420);
+          updatePart2Stats();
+        }
+      }
+    }
+
+    function updatePart2Stats() {
+      document.getElementById('p2-matched-count').textContent = `${p2MatchedIds.size} / ${VOCAB_LIST.length}`;
+      document.getElementById('p2-mistake-count').textContent = p2Mistakes;
+
+      const hintEl = document.getElementById('p2-hint-msg');
+      if (p2Mode === 'practice' && p2MatchedIds.size >= 6 && p2Mistakes <= 2) {
+        hintEl.textContent = '✨ 准确率很高！已经可以随时开启右上角的【5分钟限时挑战】啦！';
+      }
+
+      if (p2MatchedIds.size === VOCAB_LIST.length) {
+        clearInterval(p2TimerInterval);
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.65 } });
+        const banner = document.getElementById('p2-complete-banner');
+        banner.classList.remove('hidden');
+
+        const upgradeBtn = document.getElementById('p2-upgrade-timed-btn');
+        if (p2Mode === 'practice') {
+          document.getElementById('p2-complete-title').textContent = '🎉 练习模式全部配对完成！';
+          document.getElementById('p2-complete-desc').textContent = `本次失误 ${p2Mistakes} 次。现在就点击下方按钮，挑战 5 分钟内全部配对成功吧！`;
+          upgradeBtn.classList.remove('hidden');
+        } else {
+          const usedSec = 300 - p2SecondsLeft;
+          const mins = Math.floor(usedSec / 60);
+          const secs = usedSec % 60;
+          document.getElementById('p2-complete-title').textContent = '🏆 5分钟限时配对挑战大成功！';
+          document.getElementById('p2-complete-desc').textContent = `用时 ${mins} 分 ${secs} 秒，全部 12 组生词配对成功！可以进入第三部分了！`;
+          upgradeBtn.classList.add('hidden');
+          document.getElementById('badge-part-2').textContent = '已通关 ⭐';
+          document.getElementById('badge-part-2').className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-black';
+        }
+      }
+    }
+
+    // =========================================================================
+    // PAGE 2 - PART 3: SENTENCE FILL-IN-THE-BLANK + 5 UNSCRAMBLE EXERCISES
+    // =========================================================================
+    let p3Mode = 'practice'; // 'practice' | 'timed'
+    let p3ActiveBlankId = 1;
+    let p3UserFills = {}; // { sentenceId: word }
+    let p3TimerInterval = null;
+    let p3SecondsLeft = 300;
+    let p3UnscrambleState = {}; // { id: { selectedIndices: [], solved: false } }
+
+    function startPart3Mode(mode) {
+      playTone('click');
+      p3Mode = mode;
+      p3UserFills = {};
+      p3ActiveBlankId = 1;
+      clearInterval(p3TimerInterval);
+
+      const pracBtn = document.getElementById('p3-mode-practice-btn');
+      const timedBtn = document.getElementById('p3-mode-timed-btn');
+      const timerPill = document.getElementById('p3-timer-pill');
+
+      if (mode === 'practice') {
+        pracBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-orange-500 text-white shadow-sm transition-all';
+        timedBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:text-orange-600 transition-all';
+        timerPill.classList.add('hidden');
+      } else {
+        timedBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-orange-500 text-white shadow-sm transition-all';
+        pracBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:text-orange-600 transition-all';
+        timerPill.classList.remove('hidden');
+        p3SecondsLeft = 300;
+        updateTimerDisplay('p3-timer-text', p3SecondsLeft);
+        p3TimerInterval = setInterval(() => {
+          p3SecondsLeft--;
+          updateTimerDisplay('p3-timer-text', p3SecondsLeft);
+          if (p3SecondsLeft <= 0) {
+            clearInterval(p3TimerInterval);
+            showCustomModal('⏰', '填空时间到！', '5分钟限时结束，请重新开始 5 分钟限时挑战！', () => startPart3Mode('timed'));
+          }
+        }, 1000);
+      }
+
+      document.getElementById('p3-feedback-msg').textContent = '填满全部 8 道句子后，点击右侧按钮提交检查！';
+      document.getElementById('p3-feedback-msg').className = 'text-sm font-bold text-slate-600';
+      renderPart3FillSection();
+    }
+
+    function renderPart3FillSection() {
+      const bankEl = document.getElementById('p3-word-bank');
+      bankEl.innerHTML = '';
+
+      const shuffledBank = [...FILL_WORD_BANK].sort(() => Math.random() - 0.5);
+      shuffledBank.forEach((word, idx) => {
+        const chip = document.createElement('button');
+        chip.id = `p3-chip-${idx}`;
+        chip.className = 'px-4 py-2 rounded-xl bg-white hover:bg-orange-500 hover:text-white border-2 border-orange-300 text-slate-800 font-black text-sm sm:text-base shadow-sm transition-all btn-bouncy';
+        chip.textContent = word;
+        chip.onclick = () => fillActiveBlank(word);
+        bankEl.appendChild(chip);
+      });
+
+      renderPart3Sentences();
+    }
+
+    function renderPart3Sentences() {
+      const listEl = document.getElementById('p3-sentences-list');
+      listEl.innerHTML = '';
+
+      FILL_SENTENCES.forEach((s, idx) => {
+        const isSelected = (p3ActiveBlankId === s.id);
+        const filledVal = p3UserFills[s.id] || '';
+
+        const row = document.createElement('div');
+        row.className = `p-4 rounded-2xl border-2 transition-all flex flex-wrap items-center justify-between gap-2 ${
+          isSelected ? 'border-orange-500 bg-orange-50/60 shadow-sm' : 'border-orange-100 bg-white'
+        }`;
+
+        row.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5 text-base sm:text-lg font-extrabold text-slate-800">
+            <span class="text-xs font-black text-orange-600 bg-orange-100 px-2 py-0.5 rounded-md mr-1">${idx + 1}.</span>
+            <span>${s.before}</span>
+            <button id="p3-slot-${s.id}" onclick="setActiveBlank(${s.id})" class="min-w-[84px] h-10 px-3 rounded-xl border-2 border-dashed ${
+              isSelected ? 'border-orange-500 bg-white ring-2 ring-orange-200' : 'border-orange-300 bg-orange-50/40'
+            } text-orange-600 font-black text-base inline-flex items-center justify-center transition-all">
+              ${filledVal || '（点击填空）'}
+            </button>
+            <span>${s.after}</span>
+          </div>
+          <span id="p3-row-status-${s.id}" class="text-xs font-bold text-slate-400">提示: ${s.hint}</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function setActiveBlank(sentenceId) {
+      playTone('click');
+      p3ActiveBlankId = sentenceId;
+      renderPart3Sentences();
+    }
+
+    function fillActiveBlank(word) {
+      playTone('click');
+      p3UserFills[p3ActiveBlankId] = word;
+
+      // Auto-advance to next empty blank
+      const nextEmpty = FILL_SENTENCES.find(s => !p3UserFills[s.id]);
+      if (nextEmpty) {
+        p3ActiveBlankId = nextEmpty.id;
+      }
+      renderPart3Sentences();
+    }
+
+    function resetPart3Blanks() {
+      playTone('click');
+      p3UserFills = {};
+      p3ActiveBlankId = 1;
+      renderPart3Sentences();
+    }
+
+    function checkPart3Blanks() {
+      let correctCount = 0;
+
+      FILL_SENTENCES.forEach(s => {
+        const userVal = p3UserFills[s.id];
+        const statusEl = document.getElementById(`p3-row-status-${s.id}`);
+        const slotEl = document.getElementById(`p3-slot-${s.id}`);
+
+        if (userVal === s.answer) {
+          correctCount++;
+          if (statusEl) {
+            statusEl.className = 'text-xs font-black text-emerald-600';
+            statusEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> 正确';
+          }
+          if (slotEl) {
+            slotEl.className = 'min-w-[84px] h-10 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-black text-base inline-flex items-center justify-center';
+          }
+        } else {
+          if (statusEl) {
+            statusEl.className = 'text-xs font-black text-rose-500';
+            statusEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> 再想想';
+          }
+          if (slotEl) {
+            slotEl.className = 'min-w-[84px] h-10 px-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-600 font-black text-base inline-flex items-center justify-center shake-anim';
+          }
+        }
+      });
+
+      const fb = document.getElementById('p3-feedback-msg');
+
+      if (correctCount === FILL_SENTENCES.length) {
+        playTone('success');
+        confetti({ particleCount: 110, spread: 75, origin: { y: 0.65 } });
+
+        if (p3Mode === 'practice') {
+          fb.className = 'text-sm font-black text-emerald-600';
+          fb.innerHTML = '🎉 练习模式全部答对！现在请点击上方【⏱️ 5分钟限时挑战】完成限时通关，即可解锁 5 道连词成句！';
+        } else {
+          clearInterval(p3TimerInterval);
+          fb.className = 'text-sm font-black text-emerald-600';
+          fb.innerHTML = '🏆 5分钟限时填空挑战成功！已为您自动解锁下方【5 道连词成句练习】！';
+          unlockAndRenderUnscramble();
+        }
+      } else {
+        playTone('error');
+        fb.className = 'text-sm font-bold text-rose-500';
+        fb.innerHTML = `答对了 ${correctCount} / ${FILL_SENTENCES.length} 题，标红的空格再调整一下吧！`;
+      }
+    }
+
+    function unlockAndRenderUnscramble() {
+      const section = document.getElementById('p3-unscramble-section');
+      section.classList.remove('hidden');
+
+      UNSCRAMBLE_SENTENCES.forEach(item => {
+        if (!p3UnscrambleState[item.id]) {
+          // Shuffle tile indices
+          const indices = item.tiles.map((_, i) => i).sort(() => Math.random() - 0.5);
+          p3UnscrambleState[item.id] = {
+            shuffledOrder: indices,
+            selectedIndices: [],
+            solved: false
+          };
+        }
+      });
+
+      renderUnscrambleList();
+      setTimeout(() => {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 300);
+    }
+
+    function renderUnscrambleList() {
+      const listEl = document.getElementById('p3-unscramble-list');
+      listEl.innerHTML = '';
+
+      let solvedCount = 0;
+
+      UNSCRAMBLE_SENTENCES.forEach((item, qIdx) => {
+        const state = p3UnscrambleState[item.id];
+        if (state.solved) solvedCount++;
+
+        const card = document.createElement('div');
+        card.className = `p-5 rounded-2xl border-2 transition-all space-y-4 ${
+          state.solved ? 'border-emerald-400 bg-emerald-50/40' : 'border-orange-200 bg-warmcream'
+        }`;
+
+        const builtSentence = state.selectedIndices.map(idx => item.tiles[idx]).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-orange-700 bg-orange-100 px-3 py-1 rounded-lg">连词成句第 ${qIdx + 1} 题</span>
+            <div class="flex items-center gap-2">
+              ${state.solved ? `
+                <button onclick="speakChinese('${item.target}')" class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold btn-bouncy">
+                  <i class="fa-solid fa-volume-high mr-1"></i> 朗读整句
+                </button>
+                <span class="text-xs font-black text-emerald-600"><i class="fa-solid fa-circle-check"></i> 正确通关</span>
+              ` : `
+                <button onclick="resetSingleUnscramble(${item.id})" class="text-xs font-bold text-slate-500 hover:text-orange-600 underline">
+                  重置本句
+                </button>
+              `}
+            </div>
+          </div>
+
+          <!-- Answer Construction Slot -->
+          <div class="min-h-[54px] p-2.5 rounded-xl bg-white border-2 border-dashed border-orange-300 flex flex-wrap items-center gap-2">
+            ${
+              state.selectedIndices.length === 0
+                ? '<span class="text-xs text-slate-400 font-bold px-2">请按顺序点击下方词语卡片组成完整句子...</span>'
+                : state.selectedIndices.map((tileIdx, pos) => `
+                    <button onclick="removeUnscrambleTile(${item.id}, ${pos})" class="px-3.5 py-1.5 rounded-xl bg-orange-500 text-white font-black text-base shadow-sm btn-bouncy">
+                      ${item.tiles[tileIdx]}
+                    </button>
+                  `).join('')
+            }
+          </div>
+
+          <!-- Shuffled Source Word Tiles -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              ${state.shuffledOrder.map(tileIdx => {
+                const isUsed = state.selectedIndices.includes(tileIdx);
+                return `
+                  <button onclick="pickUnscrambleTile(${item.id}, ${tileIdx})" ${isUsed || state.solved ? 'disabled' : ''} class="px-4 py-2 rounded-xl border-2 font-black text-base transition-all btn-bouncy ${
+                    isUsed
+                      ? 'border-slate-200 bg-slate-100 text-slate-300 cursor-not-allowed'
+                      : 'border-orange-300 bg-white hover:border-orange-500 text-slate-800 shadow-sm'
+                  }">
+                    ${item.tiles[tileIdx]}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${!state.solved ? `
+              <button onclick="checkSingleUnscramble(${item.id})" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-sm btn-bouncy">
+                验证句子
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        listEl.appendChild(card);
+      });
+
+      document.getElementById('p3-unscramble-score').textContent = `已完成：${solvedCount} / ${UNSCRAMBLE_SENTENCES.length} 题`;
+
+      if (solvedCount === UNSCRAMBLE_SENTENCES.length) {
+        document.getElementById('badge-part-3').textContent = '全通关 🏆';
+        document.getElementById('badge-part-3').className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-black';
+      }
+    }
+
+    function pickUnscrambleTile(qId, tileIdx) {
+      const state = p3UnscrambleState[qId];
+      if (!state || state.solved || state.selectedIndices.includes(tileIdx)) return;
+      playTone('click');
+      state.selectedIndices.push(tileIdx);
+      renderUnscrambleList();
+    }
+
+    function removeUnscrambleTile(qId, pos) {
+      const state = p3UnscrambleState[qId];
+      if (!state || state.solved) return;
+      playTone('click');
+      state.selectedIndices.splice(pos, 1);
+      renderUnscrambleList();
+    }
+
+    function resetSingleUnscramble(qId) {
+      const state = p3UnscrambleState[qId];
+      if (!state || state.solved) return;
+      playTone('click');
+      state.selectedIndices = [];
+      renderUnscrambleList();
+    }
+
+    function checkSingleUnscramble(qId) {
+      const item = UNSCRAMBLE_SENTENCES.find(s => s.id === qId);
+      const state = p3UnscrambleState[qId];
+      if (!item || !state) return;
+
+      const userSentence = state.selectedIndices.map(idx => item.tiles[idx]).join('');
+      if (userSentence === item.target) {
+        playTone('success');
+        state.solved = true;
+        speakChinese(item.target);
+        renderUnscrambleList();
+
+        const allSolved = UNSCRAMBLE_SENTENCES.every(s => p3UnscrambleState[s.id].solved);
+        if (allSolved) {
+          confetti({ particleCount: 160, spread: 85, origin: { y: 0.6 } });
+          showCustomModal('👑', '全部关卡大获全胜！', '恭喜你完成了生词认读、5分钟词意配对、5分钟句子填空以及全部 5 道连词成句练习！', () => closeCustomModal());
+        }
+      } else {
+        playTone('error');
+        showCustomModal('💡', '语序还需要调整哦', `你拼出的句子是：“${userSentence || '（空）'}”，再检查一下词语顺序和标点符号吧！`, () => closeCustomModal());
+      }
+    }
+
+    // =========================================================================
+    // SHARED TIMER & MODAL HELPERS
+    // =========================================================================
+    function updateTimerDisplay(elementId, totalSec) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const mins = String(Math.floor(Math.max(0, totalSec) / 60)).padStart(2, '0');
+      const secs = String(Math.max(0, totalSec) % 60).padStart(2, '0');
+      el.textContent = `${mins}:${secs}`;
+    }
+
+    let modalCallback = null;
+
+    function showCustomModal(emoji, title, desc, onConfirm) {
+      document.getElementById('modal-emoji').textContent = emoji;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      modalCallback = onConfirm || null;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeCustomModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+      if (typeof modalCallback === 'function') {
+        const cb = modalCallback;
+        modalCallback = null;
+        cb();
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZE APPLICATION ON LOAD
+    // =========================================================================
+    window.onload = function () {
+      renderVocabGrid();
+      updatePart1UI();
+      renderPart2Board();
+      renderPart3FillSection();
+    };
+  </script>
+</body>
+</html>
